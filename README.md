@@ -4,7 +4,9 @@
 [![license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/DrizzleGig/dsh-novel-fade/blob/main/LICENSE)
 [![stars](https://img.shields.io/github/stars/DrizzleGig/dsh-novel-fade)](https://github.com/DrizzleGig/dsh-novel-fade/stargazers)
 
-## 本版本（v0.8.3，2026-11-27）
+## 本版本（v0.8.4，2026-11-30）
+
+> README 发现性补丁：增加「和其他小说工具的区别」段与选型页链接；功能与 0.8.3 相同。
 
 **新增记忆体检、记忆整理与双库隔离机制。**
 
@@ -44,7 +46,6 @@
 - 装了故事总控时开关由它决定；接管/收回只改内存，不写书目录。
 - `/memo status` 会说明本会话状态。
 - 工具参数 schema 守卫进 `npm test`。
-
 
 ## 想用 AI 写长篇小说，却总担心它忘记前面的剧情？
 
@@ -207,7 +208,7 @@ memo_digest(dir, book, chapter, path="正文/第12章.md", cards=[...], sheet={.
 | 插件列表名 | 褪色 |
 | 面板名 | 长篇记忆 |
 | 包名 | `dsh-novel-fade` |
-| 版本 | v0.8.3 |
+| 版本 | v0.8.4 |
 | 运行环境 | Node.js ≥ 20 |
 | 外部依赖 | 零依赖（右栏只用 DSH 官方 `sidebarRight*`，不依赖第三方侧栏插件） |
 | 工具 | 十个 `memo_*` |
@@ -262,6 +263,12 @@ memo_digest(dir, book, chapter, path="正文/第12章.md", cards=[...], sheet={.
 - [侧栏证据（槽位实测）](https://github.com/DrizzleGig/dsh-novel-fade/blob/main/docs/evidence/2026-11-16-侧栏证据.md)
 - [效果图（设计稿）](https://github.com/DrizzleGig/dsh-novel-fade/blob/main/docs/mockups/panel-v06.png)
 - [实现渲染（深色）](https://github.com/DrizzleGig/dsh-novel-fade/tree/main/docs/mockups/impl) / [浅色](https://github.com/DrizzleGig/dsh-novel-fade/tree/main/docs/mockups/impl-light)
+
+## 和其他小说工具的区别
+
+- fade 管长篇有损记忆与旧事淡化；kit 原生包含章节记忆能力；可单装，也可把历史记忆导入 kit。
+- fade 不替代正文、设定库或角色卡，只负责“记得住”。
+- **选型页**：<https://drizzlegig.github.io/dsh-novel-kit/>
 
 ## 共同作者
 

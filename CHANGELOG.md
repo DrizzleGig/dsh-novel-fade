@@ -1,3 +1,8 @@
+## 0.8.4 — 2026-11-30 · README 发现性补丁
+
+- README 增加「和其他小说工具的区别」段与选型页链接；首屏未改。
+- 无运行时代码变更；`npm test` 沿用 0.8.3 的 286/286。
+
 ## 0.8.3 — 2026-11-27 · beat schema 3 只读适配（本地版，未发布）
 
 - `lib/beat.js` 的 `SUPPORTED_BEAT_SCHEMA` 从 `[1,2]` 扩到 `[1,2,3]`；beat 0.12 写 schemaVersion 3 时，fade 的只读 canon/obligations/decisions 上下文不再被静默丢弃。

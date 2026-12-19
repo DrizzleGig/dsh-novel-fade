@@ -31,6 +31,9 @@ window.__ModuleLoader__.load({
     })
     const modeResultSchema = scalar((value) => {
       if (!value || typeof value.on !== 'boolean') throw new Error('result must be { on: boolean }')
+      for (const field of ['controlled', 'manualOn']) {
+        if (value[field] !== undefined && typeof value[field] !== 'boolean') throw new Error(`${field} must be a boolean`)
+      }
     })
     const jsonObjectSchema = scalar((value) => {
       if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new Error('expected a JSON object')
@@ -181,6 +184,8 @@ window.__ModuleLoader__.load({
 .fade-switch[data-on="0"]{background:var(--fade-line-2)}
 .fade-switch[data-on="0"]::after{right:auto;left:2px;background:var(--fade-faint);box-shadow:none}
 .fade-switch-label{font-size:10px;color:var(--fade-muted);font-family:var(--fade-mono);margin-left:-3px}
+.fade-controlled{flex:none;padding:2px 6px;border-radius:6px;background:var(--fade-surface);color:var(--fade-muted);font-size:11px;white-space:nowrap}
+.fade-controlled[data-on="1"]{color:var(--fade-ok);background:color-mix(in srgb,var(--fade-ok) 10%,transparent)}
 .fade-ver{font-size:10px;font-family:var(--fade-mono);color:var(--fade-faint);border:1px solid var(--fade-line);border-radius:5px;padding:2px 5px;white-space:nowrap}
 .fade-grow{flex:1;min-width:0}
 .fade-iconbtn{width:30px;height:30px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--fade-muted);display:grid;place-items:center;cursor:pointer;flex:none}
@@ -234,6 +239,8 @@ window.__ModuleLoader__.load({
 .fade-qbtn[data-p="1"]{background:var(--fade-brand-soft);border-color:color-mix(in srgb,var(--fade-brand) 32%,transparent)}
 .fade-qtop{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600}
 .fade-qsub{font-size:9px;color:var(--fade-faint);font-family:var(--fade-mono);white-space:nowrap}
+.fade-source-counts{display:flex;flex-wrap:wrap;gap:1px 6px;line-height:1.25}
+.fade-quick .fade-qbtn{height:auto;min-height:54px}
 .fade-qbtn[data-p="1"] .fade-qsub{color:var(--fade-brand)}
 .fade-sec{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 0 -4px}
 .fade-sec h3{margin:0;font-size:10px;font-weight:650;color:var(--fade-muted);letter-spacing:.08em}
@@ -430,49 +437,95 @@ button.fade-marker:hover{color:var(--fade-text)}
     /* ════════════════════════════════════════════════════════════════════════
      * 3. Data hooks
      * ════════════════════════════════════════════════════════════════════════ */
-    function useRemoteCall(fn, deps) {
-      const [state, setState] = React.useState({ phase: 'loading', data: null, error: null })
+    function useRemoteCall(fn) {
+      const [state, setState] = React.useState(null)
       const seq = React.useRef(0)
       const run = React.useCallback(() => {
         const mine = ++seq.current
-        setState({ phase: 'loading', data: null, error: null })
+        setState(null)
+        if (!fn) return
         Promise.resolve()
           .then(fn)
           .then((value) => {
             if (mine !== seq.current) return
-            setState({ phase: 'ready', data: value, error: null })
+            setState({ fn, phase: 'ready', data: value, error: null })
           })
           .catch((error) => {
             if (mine !== seq.current) return
-            setState({ phase: 'error', data: null, error: String(error?.message ?? error) })
+            setState({ fn, phase: 'error', data: null, error: String(error?.message ?? error) })
           })
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      }, deps)
-      React.useEffect(() => { run() }, [run])
+      }, [fn])
+      React.useEffect(() => {
+        run()
+        return () => { seq.current += 1 }
+      }, [run])
+      // A changed selection must not paint the last result before its effect runs.
+      if (state?.fn !== fn || !fn) return { phase: fn ? 'loading' : 'idle', data: null, error: null, reload: run }
       return { ...state, reload: run }
     }
 
     const EMPTY_OPTS = {}
 
+    function useSessionMode(remote, sessionId, rootRef) {
+      const [mode, setMode] = React.useState(null)
+      const [saving, setSaving] = React.useState(false)
+      const pending = React.useRef(null)
+      const sync = React.useCallback(async (next) => {
+        if (!remote || !sessionId || pending.current?.write) return
+        const request = { write: typeof next === 'boolean' }
+        pending.current = request
+        if (request.write) setSaving(true)
+        try {
+          const value = unwrap(await (request.write ? remote.setMode(sessionId, next) : remote.status(sessionId)))
+          if (pending.current !== request) return
+          setMode((old) => old?.on === value.on && old?.controlled === value.controlled && old?.manualOn === value.manualOn ? old : value)
+        } catch (error) {
+          if (pending.current !== request) return
+          setMode(null)
+          if (request.write) console.error('[novel-fade] 切换失败', error)
+        } finally {
+          if (pending.current === request) {
+            pending.current = null
+            if (request.write) setSaving(false)
+          }
+        }
+      }, [remote, sessionId])
+      React.useEffect(() => {
+        // Slash commands and the conductor can change the mode outside this tab.
+        // Read only the mode for a visible tab, without executing a command.
+        const tick = () => {
+          if (pending.current || document.hidden || !rootRef.current?.getClientRects().length) return
+          sync()
+        }
+        sync()
+        const timer = setInterval(tick, 3000)
+        document.addEventListener('visibilitychange', tick)
+        return () => {
+          pending.current = null
+          clearInterval(timer)
+          document.removeEventListener('visibilitychange', tick)
+        }
+      }, [sync, rootRef])
+      return { mode, saving, sync }
+    }
+
     function usePanel(remote, sessionId, book) {
       const call = React.useCallback(() => {
         if (!remote || !sessionId) throw new Error('会话还没准备好')
         const options = book ? { book } : EMPTY_OPTS
-        return Promise.all([remote.status(sessionId), remote.panel(sessionId, options)])
-          .then(([mode, panel]) => ({ mode: unwrap(mode), panel: unwrap(panel) }))
+        return remote.panel(sessionId, options).then(unwrap)
       }, [remote, sessionId, book])
-      return useRemoteCall(call, [call])
+      return useRemoteCall(call)
     }
 
-    function useTimeline(remote, sessionId, book, filter, enabled) {
+    // A refresh can change source files without changing the ledger revision.
+    // Key all provenance reads to the actual snapshot and the submitted request.
+    function useProvenance(remote, sessionId, snapshot, method, request) {
       const call = React.useCallback(() => {
-        if (!enabled) return Promise.resolve(null)
-        if (!remote || !sessionId) throw new Error('会话还没准备好')
-        const options = { filter, limit: 50 }
-        if (book) options.book = book
-        return remote.timeline(sessionId, options).then(unwrap)
-      }, [remote, sessionId, book, filter, enabled])
-      return useRemoteCall(call, [call])
+        return remote[method](sessionId, { ...request, book: snapshot.book }).then(unwrap)
+      }, [remote, sessionId, snapshot, method, request])
+      const active = snapshot?.book && request && (!request.book || request.book === snapshot.book)
+      return useRemoteCall(active ? call : null)
     }
 
     function useCharacter(remote, sessionId, book, name, enabled) {
@@ -483,16 +536,7 @@ button.fade-marker:hover{color:var(--fade-text)}
         if (book) options.book = book
         return remote.character(sessionId, options).then(unwrap)
       }, [remote, sessionId, book, name, enabled])
-      return useRemoteCall(call, [call])
-    }
-
-    function useSourceIndex(remote, sessionId, book, enabled) {
-      const call = React.useCallback(() => {
-        if (!enabled) return Promise.resolve(null)
-        if (!remote || !sessionId) throw new Error('会话还没准备好')
-        return remote.sourceIndex(sessionId, book ? { book } : EMPTY_OPTS).then(unwrap)
-      }, [remote, sessionId, book, enabled])
-      return useRemoteCall(call, [call])
+      return useRemoteCall(call)
     }
 
     /* ════════════════════════════════════════════════════════════════════════
@@ -786,7 +830,9 @@ button.fade-marker:hover{color:var(--fade-text)}
             h('div', { className: 'fade-qsub' }, `${snapshot.overview?.cards?.active ?? 0} 张卡 · 人物`)),
           h('button', { type: 'button', className: 'fade-qbtn', onClick: onSource },
             h('div', { className: 'fade-qtop' }, h(Icon, { name: 'book', size: 12 }), '补原文'),
-            h('div', { className: 'fade-qsub' }, `${snapshot.overview?.source?.chapters ?? 0} / ${snapshot.overview?.chapters ?? 0} 章`)),
+            h('div', { className: 'fade-qsub fade-source-counts' },
+              h('span', null, `原文 ${snapshot.overview?.source?.chapters ?? 0} 章`),
+              h('span', null, `沉淀 ${snapshot.overview?.chapters ?? 0} 章`))),
           h('button', { type: 'button', className: 'fade-qbtn', onClick: onProvenance },
             h('div', { className: 'fade-qtop' }, h(Icon, { name: 'timeline', size: 12 }), '看溯源'),
             h('div', { className: 'fade-qsub' }, '时间线 · 收据'))),
@@ -1015,8 +1061,7 @@ button.fade-marker:hover{color:var(--fade-text)}
       const remote = props?.remote ?? null
       const [bookPicked, setBookPicked] = React.useState(null)
       const panel = usePanel(remote, sessionId, bookPicked)
-      const base = panel.data?.panel ?? null
-      const mode = panel.data?.mode?.on ?? null
+      const base = panel.data
       const harness = (() => {
         try { return window.__FADE_UI_HARNESS__ ?? null } catch { return null }
       })()
@@ -1035,20 +1080,17 @@ button.fade-marker:hover{color:var(--fade-text)}
       const [timelineFilter, setTimelineFilter] = React.useState('all')
       const [sourceChapter, setSourceChapter] = React.useState(null)
       const [sourceQuery, setSourceQuery] = React.useState('')
-      const [sourceResult, setSourceResult] = React.useState(null)
-      const [sourceBusy, setSourceBusy] = React.useState(false)
+      const [sourceRequest, setSourceRequest] = React.useState(null)
       const [artifactInput, setArtifactInput] = React.useState('')
-      const [artifactResult, setArtifactResult] = React.useState(null)
-      const [artifactBusy, setArtifactBusy] = React.useState(false)
+      const [artifactRequest, setArtifactRequest] = React.useState(null)
       const [width, setWidth] = React.useState(420)
       const [scheme] = React.useState(() => detectScheme())
       const rootRef = React.useRef(null)
       const searchRef = React.useRef(null)
-      const sourceSeq = React.useRef(0)
-      const artifactSeq = React.useRef(0)
+      const { mode, saving, sync } = useSessionMode(remote, sessionId, rootRef)
 
       const snapshot = filtered ?? base
-      const book = bookPicked ?? snapshot?.book ?? null
+      const book = snapshot?.book ?? bookPicked ?? null
 
       React.useEffect(() => {
         const id = setTimeout(() => setDebounced(query.trim()), 240)
@@ -1113,13 +1155,16 @@ button.fade-marker:hover{color:var(--fade-text)}
 
       React.useEffect(() => { setMore([]) }, [snapshot?.generatedAt, debounced, chapterFilter, pinnedOnly, fadedOnly])
 
-      const timeline = useTimeline(remote, sessionId, book, timelineFilter, tab === 'provenance')
-      const sourceIndex = useSourceIndex(remote, sessionId, book, tab === 'provenance')
+      const provenance = tab === 'provenance' ? base : null
+      const sourceView = provenanceView === 'source' ? provenance : null
+      const timelineOptions = React.useMemo(() => ({ filter: timelineFilter, limit: 50 }), [timelineFilter])
+      const timeline = useProvenance(remote, sessionId, provenance, 'timeline', timelineOptions)
+      const sourceIndex = useProvenance(remote, sessionId, provenance, 'sourceIndex', EMPTY_OPTS)
+      const source = useProvenance(remote, sessionId, sourceView, 'sourceSlice', sourceRequest)
+      const artifact = useProvenance(remote, sessionId, sourceView, 'artifact', artifactRequest)
 
       const switchBook = (next) => {
         if (!next || next === snapshot?.book) return
-        sourceSeq.current += 1
-        artifactSeq.current += 1
         setBookPicked(next)
         setQuery('')
         setDebounced('')
@@ -1133,21 +1178,9 @@ button.fade-marker:hover{color:var(--fade-text)}
         setTimelineFilter('all')
         setSourceChapter(null)
         setSourceQuery('')
-        setSourceResult(null)
-        setSourceBusy(false)
+        setSourceRequest(null)
         setArtifactInput('')
-        setArtifactResult(null)
-        setArtifactBusy(false)
-      }
-
-      const toggleMode = async () => {
-        if (!remote || !sessionId || mode == null) return
-        try {
-          unwrap(await remote.setMode(sessionId, !mode))
-          panel.reload()
-        } catch (error) {
-          console.error('[novel-fade] 切换失败', error)
-        }
+        setArtifactRequest(null)
       }
 
       const loadMore = async () => {
@@ -1191,46 +1224,15 @@ button.fade-marker:hover{color:var(--fade-text)}
         setSheet({ type: 'source', chapter, query: search })
       }
 
-      const loadSource = async (chapter, search = sourceQuery) => {
-        if (!remote || !sessionId || !chapter) return
-        const mine = ++sourceSeq.current
+      const loadSource = (chapter) => {
+        if (!book || !chapter) return
         setSourceChapter(chapter)
-        setSourceBusy(true)
-        setSourceResult(null)
-        try {
-          const value = unwrap(await remote.sourceSlice(sessionId, {
-            book,
-            chapter,
-            query: String(search ?? '').trim(),
-          }))
-          if (mine !== sourceSeq.current) return
-          setSourceResult(value)
-        } catch (error) {
-          if (mine !== sourceSeq.current) return
-          setSourceResult({ ok: false, message: String(error?.message ?? error) })
-        } finally {
-          if (mine === sourceSeq.current) setSourceBusy(false)
-        }
+        setSourceRequest({ book, chapter, query: sourceQuery.trim() })
       }
 
-      const loadArtifact = async (verify) => {
-        if (!remote || !sessionId || !artifactInput.trim()) return
-        const mine = ++artifactSeq.current
-        setArtifactBusy(true)
-        try {
-          const value = unwrap(await remote.artifact(sessionId, {
-            book,
-            artifactId: artifactInput.trim(),
-            verify: verify === true,
-          }))
-          if (mine !== artifactSeq.current) return
-          setArtifactResult(value)
-        } catch (error) {
-          if (mine !== artifactSeq.current) return
-          setArtifactResult({ found: false, message: String(error?.message ?? error) })
-        } finally {
-          if (mine === artifactSeq.current) setArtifactBusy(false)
-        }
+      const loadArtifact = (verify) => {
+        if (!book || !artifactInput.trim()) return
+        setArtifactRequest({ book, artifactId: artifactInput.trim(), verify: verify === true })
       }
 
       const healthAction = (action) => {
@@ -1260,12 +1262,21 @@ button.fade-marker:hover{color:var(--fade-text)}
         h('div', { className: 'fade-title-row' },
           h('div', { className: 'fade-brand' }, h(Icon, { name: 'brand' })),
           h('span', { className: 'fade-title' }, '长篇记忆'),
-          h('button', {
-            type: 'button', className: 'fade-switch', 'data-on': mode === false ? '0' : '1',
-            onClick: toggleMode, 'aria-label': mode ? '关闭褪色记忆' : '开启褪色记忆',
-            title: '切换 /memo on | off',
-          }),
-          h('span', { className: 'fade-switch-label' }, mode == null ? '…' : mode ? '开' : '关'),
+          mode?.controlled
+            ? h('span', {
+              className: 'fade-controlled', role: 'status', 'data-on': mode.on ? '1' : '0',
+              title: `故事总控管理本会话，使用 /cue on 或 /cue off 切换。独立偏好为${mode.manualOn ? '开' : '关'}。`,
+            }, mode.on ? '总控已开' : '总控已关')
+            : mode
+              ? h(React.Fragment, null,
+                h('button', {
+                  type: 'button', className: 'fade-switch', 'data-on': mode.on ? '1' : '0',
+                  disabled: saving, onClick: () => sync(!mode.on),
+                  'aria-label': mode.on ? '关闭褪色记忆' : '开启褪色记忆',
+                  title: '切换 /memo on | off',
+                }),
+                h('span', { className: 'fade-switch-label' }, mode.on ? '开' : '关'))
+              : h('span', { className: 'fade-switch-label', title: '暂未获取开关状态，请刷新' }, '…'),
           snapshot?.revision != null ? h('span', { className: 'fade-ver' }, `v${snapshot.revision}`) : null,
           h('div', { className: 'fade-grow' }),
           h('button', {
@@ -1274,7 +1285,7 @@ button.fade-marker:hover{color:var(--fade-text)}
           }, h(Icon, { name: 'more' })),
           h('button', {
             type: 'button', className: 'fade-iconbtn', 'aria-label': '刷新',
-            onClick: () => { clearFilters(); panel.reload() },
+            onClick: () => { clearFilters(); sync(); panel.reload() },
           }, h(Icon, { name: 'refresh' }))),
         h('div', { className: 'fade-bookrow' },
           snapshot && (snapshot.books?.length ?? 0) > 1
@@ -1342,11 +1353,13 @@ button.fade-marker:hover{color:var(--fade-text)}
             }
           },
           sourceIndex: sourceIndex.data, sourceChapter,
-          onSourceChapter: (chapter) => { setSourceChapter(chapter); loadSource(chapter, sourceQuery) },
-          sourceQuery, onSourceQuery: setSourceQuery,
-          onLoadSource: (chapter) => loadSource(chapter, sourceQuery),
-          sourceResult, sourceBusy,
-          artifactInput, onArtifactInput: setArtifactInput, artifactResult, artifactBusy, onArtifact: loadArtifact,
+          onSourceChapter: loadSource, onLoadSource: loadSource,
+          sourceQuery, onSourceQuery: (value) => { setSourceQuery(value); setSourceRequest(null) },
+          sourceResult: source.error ? { ok: false, message: source.error } : source.data,
+          sourceBusy: source.phase === 'loading',
+          artifactInput, onArtifactInput: (value) => { setArtifactInput(value); setArtifactRequest(null) },
+          artifactResult: artifact.error ? { found: false, message: artifact.error } : artifact.data,
+          artifactBusy: artifact.phase === 'loading', onArtifact: loadArtifact,
         })
       }
 
@@ -2014,7 +2027,7 @@ button.fade-marker:hover{color:var(--fade-text)}
         }))
         return value
       }, [remote, sessionId, book, chapter, query])
-      const result = useRemoteCall(call, [call])
+      const result = useRemoteCall(call)
       return h(Sheet, {
         title: `原文 · 第 ${chapter} 章`,
         subtitle: query ? '按锚句定位' : '按章读取',
@@ -2155,7 +2168,7 @@ button.fade-marker:hover{color:var(--fade-text)}
 
           scoped.effect(() => scoped.slots.inject('sidebar.right.pane.tab', () => scoped.slots.register(
             { name: 'sidebar.right.pane.tab', key: TAB_ID, inject: (sessionId) => ({ sessionId, remote }) },
-            FadeTab,
+            (props) => h(FadeTab, { ...props, key: sessionIdOf(props?.sessionId) }),
           )), 'novel-fade: tab body')
 
           scoped.effect(() => scoped.slots.inject('conversation.session.header.utilities', () => scoped.slots.register(

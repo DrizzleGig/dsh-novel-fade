@@ -46,12 +46,14 @@ test('client contract: panel is read-only and pin is displayed, not written', ()
   assert.doesNotMatch(source, /memo_pin\(/)
 })
 
-test('client resilience: stale brief/source responses are ignored', () => {
+test('client resilience: stale brief responses are ignored', () => {
   assert.match(source, /const requestSeq = React\.useRef\(0\)/)
   assert.match(source, /mine !== requestSeq\.current/)
   assert.match(source, /requestSeq\.current \+= 1/)
-  assert.match(source, /sourceSeq\.current \+= 1/)
-  assert.match(source, /if \(mine !== sourceSeq\.current\) return/)
-  assert.match(source, /artifactSeq\.current \+= 1/)
-  assert.match(source, /if \(mine !== artifactSeq\.current\) return/)
+})
+
+test('client contract: source-only chapters and digested chapters have separate counts', () => {
+  assert.match(source, /原文 \$\{snapshot\.overview\?\.source\?\.chapters \?\? 0\} 章/)
+  assert.match(source, /沉淀 \$\{snapshot\.overview\?\.chapters \?\? 0\} 章/)
+  assert.doesNotMatch(source, /source\?\.chapters \?\? 0\} \/ /)
 })

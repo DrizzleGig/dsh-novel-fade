@@ -1,5 +1,5 @@
 /**
- * dsh-novel-fade — 有损记忆 / 小说记忆插件（v0.8.5）
+ * dsh-novel-fade — 有损记忆 / 小说记忆插件（v0.8.6）
  *
  * 独立运行：不 import beat，不调用 beat 工具。
  * 装了 dsh-novel-beat 时，只读 <dir>/.dsh-novel-beat/<book>/book.json 做增强。
@@ -13,8 +13,9 @@ import {
 } from './lib/store.js'
 import { memoryState } from './lib/state.js'
 import { createFadeService } from './lib/service.js'
+import { resolveMode } from './lib/mode.js'
 
-const VERSION = '0.8.5'
+const VERSION = '0.8.6'
 
 export const inject = ['tools', 'commands', 'workingDirectory', 'agents']
 
@@ -90,30 +91,6 @@ const SKILL = {
   ].join('\n'),
 }
 
-/** 故事总控是否已安装（装了它就是总开关，本插件自己的开关降级为「独立模式」的偏好）。 */
-function conductorInstalled(ctx) {
-  try {
-    const conductor = ctx.get?.('novelConductor')
-    return typeof conductor?.isDriving === 'function'
-  } catch {
-    return false
-  }
-}
-
-/**
- * 本会话的实际生效状态：
- *   装了 conductor → 只看它接管没接管（beat 自己的按钮优先级更低，此时不生效）；
- *   没装 conductor → 看本插件自己的开关（独立模式，和以前完全一样）。
- */
-function effectiveOn(ctx, manualOn, key) {
-  if (!conductorInstalled(ctx)) return manualOn
-  if (!key) return false
-  try {
-    return ctx.get('novelConductor').isDriving(key) === true
-  } catch {
-    return false
-  }
-}
 function sessionKey(context) {
   return context?.agent?.id
     ?? context?.session?.agent?.id
@@ -147,13 +124,13 @@ export async function apply(ctx) {
   }
 
   const applyAgentMode = async (agent) => {
-    if (!agent?.id || disposed.has(agent)) return false
+    if (!agent?.id || disposed.has(agent)) return null
     const dir = await dirFor(agent)
-    if (!dir) return false
+    if (!dir) return null
     const { mode } = await getSessionMode(dir, agent.id)
-    if (disposed.has(agent)) return false
+    if (disposed.has(agent)) return null
     const manual = mode === 'on'
-    const on = effectiveOn(ctx, manual, agent.id)
+    const status = resolveMode(ctx, agent.id, manual)
     // 缓存只存独立状态：总控装/卸时同一份缓存要能被重新解释。
     modeCache.set(agent.id, manual)
     agentsById.set(agent.id, agent)
@@ -168,7 +145,7 @@ export async function apply(ctx) {
       restrictions.delete(agent.id)
     }
 
-    if (!on) {
+    if (!status.on) {
       const agentCtx = agent.ctx
       if (agentCtx?.tools?.restrict) {
         const install = () => agentCtx.tools.restrict({ deny: TOOL_NAMES })
@@ -178,12 +155,15 @@ export async function apply(ctx) {
         restrictions.set(agent.id, dispose)
       }
     }
-    return on
+    return status
   }
 
   for (const definition of toolDefinitions()) {
     ctx.effect(() => ctx.tools.register(definition, {
-      when: (context) => effectiveOn(ctx, modeCache.get(sessionKey(context)) === true, sessionKey(context)),
+      when: (context) => {
+        const id = sessionKey(context)
+        return resolveMode(ctx, id, modeCache.get(id) === true).on
+      },
     }))
   }
 
@@ -289,24 +269,22 @@ export async function apply(ctx) {
           }
         }
 
-        if (action === 'status') {
-          const on = await applyAgentMode(agent)
-          const note = conductorInstalled(ctx)
-            ? (on
-              ? '\n故事总控：本会话开——本插件随总控生效，/memo on 的状态只作独立模式偏好。'
-              : '\n故事总控：本会话关——装了故事总控时它说了算，本插件不工作；要写就 /cue on。')
-            : ''
-          return {
-            kind: 'success',
-            text: `褪色记忆：${on ? '开' : '关'}（/memo on 开启，/memo off 关闭）${note}`,
-          }
-        }
-        if (action !== 'on' && action !== 'off') {
+        if (!['status', 'on', 'off'].includes(action)) {
           return { kind: 'error', text: '用法：/memo on | /memo off | /memo status' }
         }
-
-        await setSessionMode(dir, agent.id, action)
-        const on = await applyAgentMode(agent)
+        if (action !== 'status') await setSessionMode(dir, agent.id, action)
+        const status = await applyAgentMode(agent)
+        if (!status) return { kind: 'error', text: '会话已关闭或工作区不可用。' }
+        const { on, controlled, manualOn } = status
+        if (controlled) {
+          return {
+            kind: 'success',
+            text: `褪色记忆：${on ? '开' : '关'}。由故事总控管理，使用 /cue on 或 /cue off 切换。独立模式偏好为${manualOn ? '开' : '关'}。`,
+          }
+        }
+        if (action === 'status') {
+          return { kind: 'success', text: `褪色记忆：${on ? '开' : '关'}（/memo on 开启，/memo off 关闭）` }
+        }
         return {
           kind: 'success',
           text: `褪色记忆已${on ? '开启' : '关闭'}。${on ? '写章前先 memo_brief；写完这一章必须立即 memo_digest。' : 'memo_* 工具已从本会话隐藏。'}`,

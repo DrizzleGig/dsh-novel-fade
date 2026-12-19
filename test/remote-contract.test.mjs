@@ -49,6 +49,18 @@ test('remote-contract: status/setMode use FadeMode, reads use FadePanel', () => 
   }
 })
 
+test('remote-contract: old mode results still work and control metadata must be boolean', () => {
+  for (const name of ['status', 'setMode']) {
+    const codec = byMethod.get(name).result.create()
+    assert.deepEqual(codec.parse({ on: false }), { on: false })
+    const result = { on: true, controlled: true, manualOn: false }
+    assert.deepEqual(codec.parse(result), result)
+    for (const field of ['on', 'controlled', 'manualOn']) {
+      assert.throws(() => codec.parse({ ...result, [field]: 'false' }), /boolean/)
+    }
+  }
+})
+
 test('remote-contract: codecs reject malformed input before the Host sees it', () => {
   const status = byMethod.get('status')
   assert.doesNotThrow(() => status.parameters[0].codec.create().parse('session-1'))

@@ -4,7 +4,11 @@
 [![license](https://img.shields.io/npm/l/dsh-novel-fade.svg)](https://github.com/DrizzleGig/dsh-novel-fade/blob/main/LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/DrizzleGig/dsh-novel-fade.svg?style=social)](https://github.com/DrizzleGig/dsh-novel-fade/stargazers)
 
-## 本版本（v0.8.5，2026-12-20）
+## 本版本（v0.8.6，2026-12-20）
+
+侧栏刷新会重新读取选中的原文和收据。故事总控接管时，面板显示当前会话的实际开关状态。原文章数与记忆沉淀章数分开统计。详见 [0.8.6 变更记录](https://github.com/DrizzleGig/dsh-novel-fade/blob/v0.8.6/CHANGELOG.md)。
+
+### v0.8.5 升级说明
 
 本版修复了父子工作区同名书串用、并发导入丢索引、改稿后旧剧情回流和原文版本误判。工具的 `dir` 请传工作区绝对路径。升级不会自动重建已损坏或缺失的索引。
 
@@ -206,7 +210,7 @@ memo_digest(dir, book, chapter, path="正文/第12章.md", cards=[...], sheet={.
 | 插件列表名 | 褪色 |
 | 面板名 | 长篇记忆 |
 | 包名 | `dsh-novel-fade` |
-| 版本 | v0.8.5 |
+| 版本 | v0.8.6 |
 | 运行环境 | Node.js ≥ 20 |
 | 外部依赖 | 零依赖（右栏只用 DSH 官方 `sidebarRight*`，不依赖第三方侧栏插件） |
 | 工具 | 十个 `memo_*` |
@@ -214,7 +218,7 @@ memo_digest(dir, book, chapter, path="正文/第12章.md", cards=[...], sheet={.
 | 数据目录 | `<工作区>/.dsh-novel-fade/<book>/`（书库索引在 `<DSH_HOME>/dsh-novel-fade/library.json`） |
 | 记忆分层 | L0 硬契约 / L1 事件 / L2 近期上下文 / L3 归档 |
 | 衰减 | `accessibility` 随章衰减；0.55 是 precise 的分界；L0 不衰减 |
-| 测试 | 完整工作区 `npm test` 301/301。独立仓库缺少相邻 kit 时，跳过 5 项跨仓兼容测试 |
+| 测试 | 完整工作区 `npm test` 308/308。独立仓库缺少相邻 kit 时，跳过 5 项跨仓兼容测试 |
 | 默认状态 | 关闭（`/memo on` 启用） |
 | 许可 | MIT |
 

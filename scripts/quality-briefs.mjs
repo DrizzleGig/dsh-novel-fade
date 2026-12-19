@@ -25,6 +25,7 @@ let built = 0
 for (const name of files) {
   const base = name.slice(0, -'.annotation.json'.length)
   const annotation = JSON.parse(await readFile(path.join(root, name), 'utf8'))
+  if (annotation.synthetic === true) continue
   const extraction = JSON.parse(await readFile(path.join(root, `${base}${suffix}`), 'utf8'))
   const text = await readFile(path.resolve(annotation.source), 'utf8')
   const memory = emptyMemory({ book: annotation.book })

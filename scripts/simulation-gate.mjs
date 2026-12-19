@@ -1,4 +1,4 @@
-// scripts/simulation-gate.mjs — simulated release evidence for fade 0.8.2.
+// scripts/simulation-gate.mjs — local synthetic regression checks.
 //
 // This is a synthetic gate, not a real-book test. It covers:
 //   300-chapter memory size/brief/curve
@@ -11,11 +11,29 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 
-import { emptyMemory } from '../lib/schema.js'
+import { emptyMemory, LIMITS } from '../lib/schema.js'
+import { commitDigest } from '../lib/digest.js'
 import { buildBriefV2 } from '../lib/brief-v2.js'
 import { buildCurveV2 } from '../lib/panel.js'
 import { runCheck } from '../lib/check.js'
-import { memoryFileHash, mutateMemory } from '../lib/store.js'
+import { memoryFileHash, mutateMemory, serializeMemory } from '../lib/store.js'
+
+function chapterMemory(chapters, perChapter) {
+  const memory = emptyMemory({ book: '模拟长篇' })
+  for (let chapter = 1; chapter <= chapters; chapter++) {
+    const cards = Array.from({ length: perChapter }, (_, index) => {
+      const quote = `第${chapter}章，林昭在石桥看见第${index + 1}盏灯。`
+      return { topic: `灯影${index + 1}`, gist: quote, quote, layer: chapter % 10 === 0 ? 'L1' : 'L2' }
+    })
+    const text = cards.map((card) => card.quote).join('\n').padStart(5000, '雨')
+    commitDigest(memory, { book: memory.book, chapter, text, cards, revision: chapter,
+      sheet: { scene: { location: '石桥' }, beats: ['林昭到桥头'], keyLines: [cards[0].quote], ending: cards.at(-1).quote },
+    })
+    memory.meta.revision = chapter
+    memory.meta.revisionAt = memory.audit.length
+  }
+  return memory
+}
 
 function syntheticMemory(chapters = 300, perChapter = 3) {
   const memory = emptyMemory({ book: '模拟300章' })
@@ -63,7 +81,8 @@ async function interruptionGate() {
         await mutateMemory(dir, '中断模拟', (memory) => {
           memory.cards.push({ id: `stale-${index}`, chapter: 1, layer: 'L2', topic: 'x', gist: 'x' })
         }, { expectedRevision: 999 })
-      } catch {
+      } catch (error) {
+        if (error.code !== 'revision-conflict') throw error
         rejected += 1
       }
     }
@@ -90,8 +109,8 @@ function timing(memory, runs = 5) {
   }
 }
 
-const memory300 = syntheticMemory(300, 3)
-const bytes300 = Buffer.byteLength(JSON.stringify(memory300), 'utf8')
+const memory300 = chapterMemory(300, 3)
+const bytes300 = Buffer.byteLength(serializeMemory(memory300), 'utf8')
 const briefStart = performance.now()
 const brief = buildBriefV2({ memory: memory300, beat: { status: 'absent' }, chapter: 301 })
 const briefMs = performance.now() - briefStart
@@ -103,11 +122,15 @@ const memory2k = syntheticMemory(2, 1000)
 const memory10k = syntheticMemory(10, 1000)
 
 const result = {
-  ok: true,
+  ok: bytes300 < LIMITS.memoryHardBytes && memory300.cards.length === 900
+    && brief.ready && brief.chars <= LIMITS.brief
+    && curve300.meta.pointCount > 0 && curve300.meta.pointCount <= 48
+    && conflictFindings === 50 && interruption.rejected === 20 && interruption.unchanged,
   scope: 'synthetic-release-gate',
   chapters300: {
     bytes: bytes300,
-    under4MiB: bytes300 < 4 * 1024 * 1024,
+    under4MiB: bytes300 < LIMITS.memoryHardBytes,
+    overSoftLimit: bytes300 >= LIMITS.memorySoftBytes,
     briefChars: brief.chars,
     briefReady: brief.ready,
     briefMs: Number(briefMs.toFixed(1)),
@@ -125,3 +148,4 @@ const result = {
   },
 }
 console.log(JSON.stringify(result, null, 2))
+if (!result.ok) process.exitCode = 1

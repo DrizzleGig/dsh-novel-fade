@@ -1,9 +1,13 @@
-import test from 'node:test'
+import { test as nodeTest } from 'node:test'
+import { existsSync } from 'node:fs'
 import assert from 'node:assert/strict'
 
 import { emptyMemory } from '../lib/schema.js'
 import { commitDigest } from '../lib/digest.js'
-import { decodeFade, fadeRevision, cardsForChapter } from '../../dsh-novel-kit/lib/codecs/fade.js'
+const kit = new URL('../../dsh-novel-kit/', import.meta.url)
+const available = existsSync(kit)
+const { decodeFade, fadeRevision, cardsForChapter } = available ? await import(new URL('lib/codecs/fade.js', kit)) : {}
+const test = (name, fn) => nodeTest(name, { skip: available ? false : '未检出相邻 dsh-novel-kit 仓库' }, fn)
 
 const TEXT = '林昭在断桥。\n铜牌在林昭手里。'
 

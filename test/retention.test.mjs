@@ -113,13 +113,16 @@ test('retention: forget refuses L0 without force, force writes audit', async () 
       entities: [{ name: '陈凡', relationship: '主角', importance: 1 }],
       chapterMeta: { protagonist: '陈凡' },
     })
+    const { proposalHash } = await defs.memo_forget.execute({ dir, book: BOOK, query: '独孤博', reason: '预览' })
     await assert.rejects(
       defs.memo_forget.execute({
+        proposalHash,
         dir, book: BOOK, query: '独孤博', reason: '测试保护', confirm: true,
       }),
       (error) => error instanceof FadeError && error.code === 'protected-memory',
     )
     const forced = await defs.memo_forget.execute({
+      proposalHash,
       dir, book: BOOK, query: '独孤博', reason: '作者决定删', confirm: true, force: true,
     })
     assert.equal(forced.ok, true)

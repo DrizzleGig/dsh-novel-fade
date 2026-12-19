@@ -1,0 +1,12 @@
+{
+  "cards": [
+    { "topic": "借铃", "gist": "林昭承诺明早归还铜铃。", "quote": "我明早归还铜铃。", "layer": "L0" },
+    { "topic": "渡桥", "gist": "林昭走上石桥。", "quote": "林昭走上石桥。", "layer": "L2" }
+  ],
+  "sheet": {
+    "scene": { "location": "石桥" },
+    "beats": ["林昭借了铜铃，走上石桥。"],
+    "keyLines": ["我明早归还铜铃。"],
+    "ending": "林昭走上石桥。"
+  }
+}

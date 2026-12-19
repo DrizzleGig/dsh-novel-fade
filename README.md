@@ -1,18 +1,16 @@
 # 褪色 · DSH Novel Fade
 
-[![npm version](https://img.shields.io/npm/v/dsh-novel-fade)](https://www.npmjs.com/package/dsh-novel-fade)
-[![license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/DrizzleGig/dsh-novel-fade/blob/main/LICENSE)
-[![stars](https://img.shields.io/github/stars/DrizzleGig/dsh-novel-fade)](https://github.com/DrizzleGig/dsh-novel-fade/stargazers)
+[![npm](https://img.shields.io/npm/v/dsh-novel-fade.svg)](https://www.npmjs.com/package/dsh-novel-fade)
+[![license](https://img.shields.io/npm/l/dsh-novel-fade.svg)](https://github.com/DrizzleGig/dsh-novel-fade/blob/main/LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/DrizzleGig/dsh-novel-fade.svg?style=social)](https://github.com/DrizzleGig/dsh-novel-fade/stargazers)
 
-## 本版本（v0.8.4，2026-11-30）
+## 本版本（v0.8.5，2026-12-20）
 
-> README 发现性补丁：增加「和其他小说工具的区别」段与选型页链接；功能与 0.8.3 相同。
+本版修复了父子工作区同名书串用、并发导入丢索引、改稿后旧剧情回流和原文版本误判。工具的 `dir` 请传工作区绝对路径。升级不会自动重建已损坏或缺失的索引。
 
-**新增记忆体检、记忆整理与双库隔离机制。**
+**按关键词遗忘的调用方式有变化。** 先用 `memo_forget` 传入 `query` 和 `reason` 预览。核对候选后，保留相同的工作区、书和查询，带上 `confirm:true` 和预览返回的 `proposalHash` 再调用。每次最多处理展示的 20 张卡。如有剩余或记忆版本变化，请重新预览。直接指定 `ids` 时仍可省略确认参数执行，`confirm:false` 只预览。
 
-### 新增工具
-
-工具数量由 8 个增加至 10 个：
+### 记忆体检与整理
 
 - `memo_check`：只读记忆体检，提供 `health` / `consistency` / `forgetting` 三类检查，查看记忆健康、一致性与衰退情况。
 - `memo_consolidate`：记忆整理，支持 `preview` / `apply` / `archive` / `restore` / `rollback`，以及 `kind:"summary"` 的固定弧/卷摘要（`preview` / `apply` / `rollback`）。`apply` 是正式提交，`archive` 保留为兼容别名；归档对象先落盘，再提交记忆变更；不自动删除原文。
@@ -208,7 +206,7 @@ memo_digest(dir, book, chapter, path="正文/第12章.md", cards=[...], sheet={.
 | 插件列表名 | 褪色 |
 | 面板名 | 长篇记忆 |
 | 包名 | `dsh-novel-fade` |
-| 版本 | v0.8.4 |
+| 版本 | v0.8.5 |
 | 运行环境 | Node.js ≥ 20 |
 | 外部依赖 | 零依赖（右栏只用 DSH 官方 `sidebarRight*`，不依赖第三方侧栏插件） |
 | 工具 | 十个 `memo_*` |
@@ -216,7 +214,7 @@ memo_digest(dir, book, chapter, path="正文/第12章.md", cards=[...], sheet={.
 | 数据目录 | `<工作区>/.dsh-novel-fade/<book>/`（书库索引在 `<DSH_HOME>/dsh-novel-fade/library.json`） |
 | 记忆分层 | L0 硬契约 / L1 事件 / L2 近期上下文 / L3 归档 |
 | 衰减 | `accessibility` 随章衰减；0.55 是 precise 的分界；L0 不衰减 |
-| 测试 | `npm test` 284/284 |
+| 测试 | 完整工作区 `npm test` 301/301。独立仓库缺少相邻 kit 时，跳过 5 项跨仓兼容测试 |
 | 默认状态 | 关闭（`/memo on` 启用） |
 | 许可 | MIT |
 
@@ -272,7 +270,7 @@ memo_digest(dir, book, chapter, path="正文/第12章.md", cards=[...], sheet={.
 
 ## 共同作者
 
-**v0.6.0 共同作者：[MiyueWinter](https://github.com/MiyueWinter)** —— 文案、测试、设计与开发。
+**v0.6.0 共同作者 [@MiyueWinter](https://github.com/MiyueWinter)** —— 文案、测试、设计与开发。
 
 ## 喜欢它？
 

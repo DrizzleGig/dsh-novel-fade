@@ -1,0 +1,13 @@
+{
+  "synthetic": true,
+  "book": "模拟样本·桥头",
+  "chapter": 1,
+  "source": "sim-bridge.txt",
+  "briefBudget": 1400,
+  "mustKeep": [
+    { "id": "promise", "terms": ["林昭", "明早", "归还铜铃"], "hard": true },
+    { "id": "place", "terms": ["石桥"] }
+  ],
+  "forbidden": [{ "id": "already", "terms": ["已经归还铜铃"] }],
+  "probes": [{ "q": "何时归还？", "terms": ["明早"] }]
+}

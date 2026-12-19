@@ -336,6 +336,7 @@ test('forget: query preview writes nothing; confirm soft-deletes; restore undele
 
     const done = await defs.memo_forget.execute({
       dir, book: BOOK, query: '钥匙', reason: '不再需要', confirm: true,
+      proposalHash: preview.proposalHash,
     })
     assert.equal(done.ok, true)
     const forgotten = (await readMemory(dir, BOOK)).memory.cards.find((card) => card.id === done.forgotten[0])

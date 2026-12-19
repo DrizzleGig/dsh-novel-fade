@@ -1,5 +1,5 @@
 /**
- * dsh-novel-fade — 有损记忆 / 小说记忆插件（v0.8.4）
+ * dsh-novel-fade — 有损记忆 / 小说记忆插件（v0.8.5）
  *
  * 独立运行：不 import beat，不调用 beat 工具。
  * 装了 dsh-novel-beat 时，只读 <dir>/.dsh-novel-beat/<book>/book.json 做增强。
@@ -14,7 +14,7 @@ import {
 import { memoryState } from './lib/state.js'
 import { createFadeService } from './lib/service.js'
 
-const VERSION = '0.8.4'
+const VERSION = '0.8.5'
 
 export const inject = ['tools', 'commands', 'workingDirectory', 'agents']
 
@@ -43,7 +43,7 @@ const SKILL = {
     '- `memo_brief(dir, book, chapter, scene)`：写下一章前**必调**。canon 独立，六段创作记忆；默认 1400 字。',
     '- `memo_digest(dir, book, chapter, text|path, cards, sheet)`：写完一章后沉淀。quote/ending/keyLines 必须逐字来自正文；没给 cards 只预览。默认顺手把本章正文存进「原文贮存」（只存不用；要关传 `source:false`）。',
     '- `memo_recall(dir, book, chapter, query|entity|place)`：需要精确细节时翻记忆；`deep:true` 才读原文。',
-    '- `memo_forget(dir, book, ids|query, reason, confirm, force)`：作者主权，软删除；先预览再确认。L0 硬契约默认拒删，只有作者明确要求并传 `force:true` 才能删，且写审计。',
+    '- `memo_forget(dir, book, ids|query, reason, confirm, proposalHash, force)`：先用 confirm:false 预览，作者确认后用相同条件、confirm:true 和返回的 proposalHash 软删除展示的卡。仅作者明确要求才可 force:true 删除 L0 或钉住的卡。',
     '- `memo_pin(dir, book, ids, pinned, reason)`：作者主权，钉住/取消钉住重要卡。只改 pinned 标记，不改内容/分层；pin 不等于 L0，不强制进简报保护段；已钉住的卡普通遗忘删不掉。',
     '- `memo_state(dir, book, chapter)`：记忆体检；含 L0/L1/L2/L3 分布、未解决硬契约，以及结构化 `health`（L0_OVERLOAD / THREAD_OVERDUE / SOURCE_MISSING / REVISION_DRIFT 等）。',
     '- `memo_ingest(dir, book, chapter, text|path)`：给**旧章**补原文储备（digest 已自动存新章）；不写记忆卡、不调用模型。',
@@ -135,6 +135,7 @@ export async function apply(ctx) {
   const modeCache = new Map()
   const restrictions = new Map()
   const agentsById = new Map()
+  const disposed = new WeakSet()
 
   const dirFor = async (agent) => {
     if (!workingDirectory?.ensure) return null
@@ -146,10 +147,11 @@ export async function apply(ctx) {
   }
 
   const applyAgentMode = async (agent) => {
-    if (!agent?.id) return false
+    if (!agent?.id || disposed.has(agent)) return false
     const dir = await dirFor(agent)
     if (!dir) return false
     const { mode } = await getSessionMode(dir, agent.id)
+    if (disposed.has(agent)) return false
     const manual = mode === 'on'
     const on = effectiveOn(ctx, manual, agent.id)
     // 缓存只存独立状态：总控装/卸时同一份缓存要能被重新解释。
@@ -327,6 +329,10 @@ export async function apply(ctx) {
       if (target?.id) await applyAgentMode(target)
     }))
     ctx.effect(() => ctx.on('agent/disposed', ({ agent }) => {
+      if (!agent?.id) return
+      disposed.add(agent)
+      if (agentsById.has(agent.id) && agentsById.get(agent.id) !== agent) return
+      agentsById.delete(agent?.id)
       modeCache.delete(agent?.id)
       restrictions.delete(agent?.id)
     }))

@@ -18,6 +18,9 @@
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { evaluateQuality, formatQualityReport } from '../lib/quality.js'
+import { emptyMemory } from '../lib/schema.js'
+import { commitDigest } from '../lib/digest.js'
+import { buildBriefV2 } from '../lib/brief-v2.js'
 
 function option(name, fallback = '') {
   const index = process.argv.indexOf(name)
@@ -58,15 +61,26 @@ async function main() {
       results.push({ name: base, chapter: annotation.chapter, skipped: true, reason: 'missing extraction' })
       continue
     }
-    const extraction = JSON.parse(extractionText)
-    const sourceText = annotation.source ? await readOptional(annotation.source) : ''
+    let extraction = JSON.parse(extractionText)
+    const sourceText = annotation.source ? await readOptional(path.resolve(dir, annotation.source)) : ''
     if (annotation.source && sourceText === null) {
       results.push({ name: base, chapter: annotation.chapter, skipped: true, reason: 'source-missing' })
       continue
     }
-    const brief = noBrief ? '' : (await readOptional(briefPath)) ?? ''
+    let brief = noBrief ? '' : (await readOptional(briefPath)) ?? ''
+    if (annotation.synthetic === true) {
+      const { book, chapter } = annotation
+      const memory = emptyMemory({ book })
+      commitDigest(memory, { ...extraction, book, chapter, text: sourceText })
+      extraction = memory
+      if (!noBrief) {
+        const generated = buildBriefV2({ memory, beat: { status: 'absent' }, chapter: chapter + 1 })
+        if (!generated.ready) throw new Error(base + ' 模拟简报未就绪')
+        brief = generated.markdown
+      }
+    }
     const report = evaluateQuality({ annotation, extraction, brief, sourceText: sourceText ?? '' })
-    results.push({ name: base, ...report })
+    results.push({ name: base, synthetic: annotation.synthetic === true, ...report })
   }
 
   const evaluated = results.filter((item) => !item.skipped)
@@ -74,6 +88,7 @@ async function main() {
   const summary = {
     annotations: results.length,
     evaluated: evaluated.length,
+    synthetic: evaluated.filter((item) => item.synthetic).length,
     skipped: results.length - evaluated.length,
     failed: failed.length,
   }
@@ -92,11 +107,11 @@ async function main() {
       console.log('')
     }
     console.log(
-      `summary: ${summary.evaluated}/${summary.annotations} evaluated, ${summary.skipped} skipped, ${summary.failed} failed`,
+      `summary: ${summary.evaluated}/${summary.annotations} evaluated (${summary.synthetic} synthetic), ${summary.skipped} skipped, ${summary.failed} failed`,
     )
   }
 
-  if (check && summary.failed > 0) process.exitCode = 1
+  if (check && (!summary.evaluated || summary.failed > 0)) process.exitCode = 1
 }
 
 main().catch((error) => {

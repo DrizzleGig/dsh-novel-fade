@@ -126,7 +126,7 @@ window.__ModuleLoader__.load({
      * ════════════════════════════════════════════════════════════════════════ */
     const PALETTE_CSS = `
 .fade-root[data-scheme="dark"]{
-  --fade-text:#e8edf5; --fade-muted:#98a6b8; --fade-faint:#6f7d90;
+  --fade-text:#e8edf5; color-scheme:dark; --fade-muted:#b0bece; --fade-faint:#98a9bf;
   --fade-bg:#111722; --fade-surface:#18212d; --fade-surface-2:#1f2b3a;
   --fade-line:rgba(255,255,255,.08); --fade-line-2:rgba(255,255,255,.15);
   --fade-brand:#7db5f2; --fade-brand-soft:rgba(125,181,242,.12);
@@ -135,7 +135,7 @@ window.__ModuleLoader__.load({
   --fade-shadow:0 1px 0 rgba(255,255,255,.035) inset,0 18px 50px rgba(0,0,0,.45);
 }
 .fade-root[data-scheme="light"]{
-  --fade-text:#202a36; --fade-muted:#758194; --fade-faint:#7b8695;
+  --fade-text:#202a36; color-scheme:light; --fade-muted:#505f73; --fade-faint:#627088;
   --fade-bg:#f5f6f8; --fade-surface:#ffffff; --fade-surface-2:#f3f5f8;
   --fade-line:rgba(32,42,54,.09); --fade-line-2:rgba(32,42,54,.16);
   --fade-brand:#286fb7; --fade-brand-soft:rgba(40,111,183,.08);
@@ -172,17 +172,34 @@ window.__ModuleLoader__.load({
     }
 
     const CSS = `
-.fade-root{display:flex;flex-direction:column;height:100%;min-height:0;color:var(--fade-text);background:var(--fade-bg);font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC","Segoe UI",system-ui,sans-serif;font-size:13px;line-height:1.55;position:relative;overflow:hidden}
+.fade-root{container:fade / inline-size;display:flex;flex-direction:column;height:100%;min-height:0;color:var(--fade-text);background:var(--fade-bg);font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC","Segoe UI",system-ui,sans-serif;font-size:13px;line-height:1.55;position:relative;overflow:hidden}
 .fade-root *{box-sizing:border-box}
-.fade-root button{font-family:inherit}
+.fade-root button{font-family:inherit;line-height:1.5}
+.fade-root button:disabled{cursor:not-allowed;opacity:.55}
+.fade-root :is(button,select,input):focus-visible,.fade-health:focus-visible{outline:2px solid var(--fade-brand);outline-offset:1px}
+.fade-root .fade-search input:focus-visible,.fade-sheet:focus{outline:none}
+.fade-root .fade-search:focus-within{border-color:var(--fade-brand);box-shadow:0 0 0 2px var(--fade-brand-soft)}
+.fade-content{display:flex;flex-direction:column;flex:1;min-height:0}
+.fade-body>*,.fade-sheet-body>*{flex-shrink:0;min-width:0;overflow-wrap:anywhere}
+.fade-root :is(.fade-mcard,.fade-qbtn,.fade-curve-card,.fade-btn,.fade-chip,.fade-tab,.fade-cta,.fade-issue,.fade-person):enabled:hover{border-color:var(--fade-brand);background-color:var(--fade-brand-soft)}
+.fade-root .fade-cta:enabled:hover,.fade-root .fade-btn[data-p="1"]:enabled:hover{background:var(--fade-brand);color:var(--fade-bg);filter:brightness(1.08)}
+.fade-root button:enabled:active{filter:brightness(.94)}
+.fade-welcome h2{font-size:16px;margin:8px 0}
+.fade-welcome svg{color:var(--fade-brand)}
+.fade-welcome p{margin:4px 0 16px;color:var(--fade-muted);line-height:1.75}
+.fade-welcome blockquote{margin:8px 0 14px;padding:10px;border-left:3px solid var(--fade-brand);background:var(--fade-brand-soft)}
+.fade-welcome p:last-child{margin-bottom:0}
 .fade-head{flex:none;padding:13px 14px 0;position:relative;z-index:1}
 .fade-title-row{display:flex;align-items:center;gap:8px;min-height:28px}
-.fade-brand{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;background:linear-gradient(145deg,#4f83c8,#7db5f2);box-shadow:0 3px 12px rgba(79,131,200,.28)}
+.fade-brand{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--fade-brand-soft);color:var(--fade-brand)}
 .fade-title{font-size:15px;font-weight:650;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fade-switch{width:36px;height:20px;border-radius:99px;border:0;position:relative;cursor:pointer;flex:none;background:color-mix(in srgb,var(--fade-ok) 24%,transparent);transition:background .15s ease}
-.fade-switch::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;right:2px;top:2px;background:var(--fade-ok);box-shadow:0 0 0 2px color-mix(in srgb,var(--fade-ok) 12%,transparent);transition:transform .15s ease}
-.fade-switch[data-on="0"]{background:var(--fade-line-2)}
-.fade-switch[data-on="0"]::after{right:auto;left:2px;background:var(--fade-faint);box-shadow:none}
+.fade-switch{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;border:0;padding:0 5px;border-radius:7px;cursor:pointer;font-size:12px;color:var(--fade-muted);background:transparent}
+.fade-switch:hover{background:var(--fade-surface-2)}
+.fade-switch-track{display:block;width:32px;height:18px;padding:2px;border-radius:99px;background:var(--fade-faint)}
+.fade-switch-track::after{content:"";display:block;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003}
+.fade-switch[data-on="1"]{color:var(--fade-ok)}
+.fade-switch[data-on="1"] .fade-switch-track{background:var(--fade-ok)}
+.fade-switch[data-on="1"] .fade-switch-track::after{transform:translateX(14px)}
 .fade-switch-label{font-size:10px;color:var(--fade-muted);font-family:var(--fade-mono);margin-left:-3px}
 .fade-controlled{flex:none;padding:2px 6px;border-radius:6px;background:var(--fade-surface);color:var(--fade-muted);font-size:11px;white-space:nowrap}
 .fade-controlled[data-on="1"]{color:var(--fade-ok);background:color-mix(in srgb,var(--fade-ok) 10%,transparent)}
@@ -192,18 +209,18 @@ window.__ModuleLoader__.load({
 .fade-iconbtn:hover{background:var(--fade-surface);border-color:var(--fade-line);color:var(--fade-text)}
 .fade-iconbtn:focus-visible,.fade-tab:focus-visible,.fade-cta:focus-visible,.fade-chip:focus-visible,.fade-btn:focus-visible{outline:2px solid var(--fade-brand);outline-offset:2px}
 .fade-bookrow{display:flex;align-items:center;gap:7px;min-height:28px;margin-top:7px}
-.fade-book{max-width:250px;min-width:0;display:flex;align-items:center;gap:5px;border:0;background:transparent;padding:0;cursor:pointer;color:var(--fade-text);font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden}
+.fade-book{min-width:0;display:flex;align-items:center;gap:5px;color:var(--fade-text);font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden}
 .fade-book b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .fade-book svg{color:var(--fade-faint);flex:none}
-.fade-select{max-width:240px;height:24px;border:1px solid var(--fade-line);border-radius:6px;background:var(--fade-surface);color:var(--fade-text);font:inherit;font-size:11px;padding:0 4px;outline:none}
+.fade-select{max-width:100%;min-width:0;height:30px;cursor:pointer;border:1px solid var(--fade-line);border-radius:6px;background:var(--fade-surface);color:var(--fade-text);font:inherit;font-size:11px;padding:0 4px;outline:none}
 .fade-chap{font-family:var(--fade-mono);font-size:10px;color:var(--fade-muted);border:1px solid var(--fade-line);border-radius:5px;padding:2px 5px;white-space:nowrap}
-.fade-healthpill{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:9.5px;font-family:var(--fade-mono);color:var(--fade-danger);background:color-mix(in srgb,var(--fade-danger) 8%,transparent);border:1px solid color-mix(in srgb,var(--fade-danger) 22%,transparent);border-radius:99px;padding:2px 7px;white-space:nowrap}
+.fade-healthpill{cursor:pointer;min-height:26px;margin-left:auto;display:flex;align-items:center;gap:4px;font-size:9.5px;font-family:var(--fade-mono);color:var(--fade-danger);background:color-mix(in srgb,var(--fade-danger) 8%,transparent);border:1px solid color-mix(in srgb,var(--fade-danger) 22%,transparent);border-radius:99px;padding:2px 7px;white-space:nowrap}
 .fade-healthpill[data-ok="1"]{color:var(--fade-ok);background:color-mix(in srgb,var(--fade-ok) 8%,transparent);border-color:color-mix(in srgb,var(--fade-ok) 22%,transparent)}
 .fade-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
-.fade-nav{display:flex;gap:3px;margin-top:9px;padding:3px;border-radius:10px;background:color-mix(in srgb,var(--fade-text) 4%,transparent);border:1px solid var(--fade-line)}
-.fade-tab{flex:1;height:36px;border:0;border-radius:7px;background:transparent;color:var(--fade-muted);font-size:11.5px;cursor:pointer}
-.fade-tab[data-a="1"]{background:var(--fade-surface-2);color:var(--fade-text);box-shadow:inset 0 0 0 1px var(--fade-line-2);font-weight:600}
-.fade-cta{height:36px;padding:0 10px;border-radius:7px;border:1px solid color-mix(in srgb,var(--fade-brand) 38%,transparent);background:var(--fade-brand-soft);color:var(--fade-brand);font-size:10.5px;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
+.fade-nav{display:flex;align-items:center;gap:4px;margin-top:9px;border-bottom:1px solid var(--fade-line)}
+.fade-tab{flex:1;height:44px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--fade-muted);font-size:13px;cursor:pointer}
+.fade-tab[data-a="1"]{border-color:var(--fade-brand);color:var(--fade-brand);font-weight:650}
+.fade-cta{height:32px;padding:0 11px;border-radius:8px;border:0;background:var(--fade-brand);color:var(--fade-bg);font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
 .fade-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--fade-line-2) transparent;padding:12px 14px 18px;display:flex;flex-direction:column;gap:12px}
 .fade-body::-webkit-scrollbar{width:8px}
 .fade-body::-webkit-scrollbar-thumb{background:var(--fade-line-2);border-radius:99px}
@@ -211,9 +228,12 @@ window.__ModuleLoader__.load({
 .fade-card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
 .fade-kicker{font-size:10px;letter-spacing:.1em;color:var(--fade-muted);font-weight:650}
 .fade-meta{font-size:10px;color:var(--fade-faint);font-family:var(--fade-mono);white-space:nowrap}
-.fade-hero{font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.fade-checkline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
+.fade-checkline b{font-size:17px}
 .fade-sub{font-size:10.5px;color:var(--fade-muted)}
-.fade-issue{display:grid;grid-template-columns:3px 1fr;gap:9px;padding:9px 0 8px;border-top:1px solid var(--fade-line)}
+.fade-issue{display:grid;grid-template-columns:3px minmax(0,1fr);gap:9px;padding:10px 6px;border:0;border-top:1px solid var(--fade-line);text-align:left;color:inherit;width:100%;background:transparent}
+button.fade-issue{cursor:pointer;border-radius:6px}
+.fade-issue-top .fade-meta{margin-left:auto}
 .fade-issue:first-of-type{border-top:0}
 .fade-issue-bar{width:3px;border-radius:2px;background:var(--fade-danger);margin-top:2px}
 .fade-issue-bar.warn{background:var(--fade-warn)}
@@ -233,8 +253,8 @@ window.__ModuleLoader__.load({
 .fade-bar{height:5px;border-radius:99px;background:color-mix(in srgb,var(--fade-text) 7%,transparent);overflow:hidden;margin:9px 0 6px}
 .fade-bar i{display:block;height:5px;border-radius:99px;background:linear-gradient(90deg,#5f9fe0,#7db5f2)}
 .fade-scale{display:flex;justify-content:space-between;color:var(--fade-faint);font-family:var(--fade-mono);font-size:9px}
-.fade-quick{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px}
-.fade-qbtn{height:54px;border:1px solid var(--fade-line);border-radius:10px;background:var(--fade-surface);text-align:left;padding:8px 9px;cursor:pointer;color:var(--fade-text);display:flex;flex-direction:column;justify-content:center;gap:3px}
+.fade-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.fade-qbtn{min-height:76px;border:1px solid var(--fade-line);border-radius:10px;background:var(--fade-surface);text-align:left;padding:8px 9px;cursor:pointer;color:var(--fade-text);display:flex;flex-direction:column;justify-content:center;gap:3px}
 .fade-qbtn:hover{background:var(--fade-surface-2)}
 .fade-qbtn[data-p="1"]{background:var(--fade-brand-soft);border-color:color-mix(in srgb,var(--fade-brand) 32%,transparent)}
 .fade-qtop{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600}
@@ -300,7 +320,7 @@ button.fade-marker:hover{color:var(--fade-text)}
 .fade-seg{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;padding:3px;border-radius:9px;background:color-mix(in srgb,var(--fade-text) 4%,transparent);border:1px solid var(--fade-line);flex:none}
 .fade-seg button{height:30px;border:0;border-radius:6px;background:transparent;color:var(--fade-muted);font-size:10.5px;cursor:pointer}
 .fade-seg button[data-a="1"]{background:var(--fade-surface-2);color:var(--fade-text);font-weight:600;box-shadow:inset 0 0 0 1px var(--fade-line-2)}
-.fade-chips{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:none;padding-bottom:1px}
+.fade-chips{display:flex;gap:5px;flex-wrap:wrap;scrollbar-width:none;flex:none;padding-bottom:1px}
 .fade-chips::-webkit-scrollbar{display:none}
 .fade-chip{height:28px;padding:0 8px;border-radius:6px;border:1px solid var(--fade-line);background:transparent;color:var(--fade-muted);font-family:var(--fade-mono);font-size:9px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;cursor:pointer;flex:none}
 .fade-chip[data-a="1"]{color:var(--fade-brand);border-color:color-mix(in srgb,var(--fade-brand) 40%,transparent);background:var(--fade-brand-soft)}
@@ -338,8 +358,7 @@ button.fade-marker:hover{color:var(--fade-text)}
 .fade-tlrail i.danger{background:var(--fade-danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--fade-danger) 12%,transparent)}
 .fade-tlrail .line{width:1px;flex:1;background:var(--fade-line-2);margin-top:3px}
 .fade-tlbody{flex:1;min-width:0;padding:0 0 13px 2px}
-.fade-tlcard{border:1px solid var(--fade-line);border-radius:9px;background:var(--fade-surface);padding:9px;cursor:pointer}
-.fade-tlcard:hover{background:var(--fade-surface-2)}
+.fade-tlcard{border:1px solid var(--fade-line);border-radius:9px;background:var(--fade-surface);padding:10px}
 .fade-tlh{display:flex;align-items:center;gap:5px;font-family:var(--fade-mono);font-size:8.5px;color:var(--fade-faint)}
 .fade-type{font-family:var(--fade-sans,sans-serif);font-size:8.5px;border-radius:3px;padding:1px 4px;color:#b9d9ff;background:var(--fade-brand-soft)}
 .fade-type.forget{color:#ffb0a9;background:color-mix(in srgb,var(--fade-danger) 10%,transparent)}
@@ -348,12 +367,9 @@ button.fade-marker:hover{color:var(--fade-text)}
 .fade-tlt{font-size:11px;font-weight:600;margin-top:3px;line-height:1.45}
 .fade-tls{font-size:9.5px;color:var(--fade-muted);margin-top:2px;line-height:1.45}
 .fade-tlf{display:flex;align-items:center;gap:4px;margin-top:5px;flex-wrap:wrap}
-.fade-source-chapters{display:flex;flex-direction:column;gap:4px}
-.fade-source-ch{display:flex;align-items:center;gap:7px;padding:7px 8px;border:1px solid var(--fade-line);border-radius:8px;background:var(--fade-surface);cursor:pointer;color:inherit;text-align:left;width:100%}
-.fade-source-ch[data-a="1"]{border-color:color-mix(in srgb,var(--fade-brand) 38%,transparent);background:var(--fade-brand-soft)}
-.fade-source-ch b{font-family:var(--fade-mono);font-size:10px}
-.fade-source-ch span{font-size:9.5px;color:var(--fade-muted)}
-.fade-source-ch .chars{margin-left:auto;font-family:var(--fade-mono);font-size:8.5px;color:var(--fade-faint)}
+.fade-trace{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fade-source-picker{display:flex;align-items:center;gap:8px}
+.fade-source-picker select{flex:1;height:34px}
 .fade-sourcebox{margin-top:4px;border:1px solid var(--fade-line);border-radius:9px;background:var(--fade-surface);padding:10px}
 .fade-sourcebox .excerpt{white-space:pre-wrap;word-break:break-word;font-size:11px;line-height:1.75;color:var(--fade-text);max-height:280px;overflow:auto}
 .fade-sourcebox mark{background:color-mix(in srgb,var(--fade-brand) 28%,transparent);color:inherit;border-radius:2px;padding:0 1px}
@@ -364,12 +380,12 @@ button.fade-marker:hover{color:var(--fade-text)}
 .fade-grab{width:36px;height:4px;border-radius:99px;background:var(--fade-line-2);margin:0 auto 9px}
 .fade-sheet-title{display:flex;align-items:center;gap:8px}
 .fade-sheet-title h2{margin:0;font-size:15px;font-weight:650}
-.fade-sheet-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px 14px 0;display:flex;flex-direction:column;gap:10px}
-.fade-sheet-foot{flex:none;border-top:1px solid var(--fade-line);padding:10px 14px 13px;display:flex;align-items:center;gap:7px}
+.fade-sheet-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:12px 14px 16px;display:flex;flex-direction:column;gap:10px}
+.fade-sheet-foot{flex:none;flex-wrap:wrap;border-top:1px solid var(--fade-line);padding:10px 14px 13px;display:flex;align-items:center;gap:7px}
 .fade-sheet-note{font-size:9px;color:var(--fade-faint);line-height:1.45;flex:1}
-.fade-field{display:flex;align-items:center;gap:8px}
+.fade-field{display:flex;min-width:0;align-items:center;gap:8px}
 .fade-flabel{font-size:9.5px;color:var(--fade-muted);width:46px;flex:none}
-.fade-input{height:30px;border:1px solid var(--fade-line);border-radius:7px;background:var(--fade-surface);color:var(--fade-text);font:inherit;font-size:11px;padding:0 8px;outline:none;min-width:0}
+.fade-input{height:34px;flex:1;border:1px solid var(--fade-line);border-radius:7px;background:var(--fade-surface);color:var(--fade-text);font:inherit;font-size:11px;padding:0 8px;outline:none;min-width:0}
 .fade-input:focus{border-color:var(--fade-brand)}
 .fade-btn{height:32px;border-radius:8px;border:1px solid var(--fade-line);background:transparent;color:var(--fade-muted);font-size:10.5px;padding:0 11px;cursor:pointer;white-space:nowrap}
 .fade-btn:hover{background:var(--fade-surface)}
@@ -385,7 +401,7 @@ button.fade-marker:hover{color:var(--fade-text)}
 .fade-preset button[data-a="1"]{color:var(--fade-brand);border-color:color-mix(in srgb,var(--fade-brand) 40%,transparent);background:var(--fade-brand-soft)}
 .fade-range{position:relative;flex:1;height:22px;display:flex;align-items:center}
 .fade-range input{width:100%;accent-color:var(--fade-brand);height:22px}
-.fade-range-num{font-family:var(--fade-mono);font-size:9px;color:var(--fade-muted);width:38px;text-align:right}
+.fade-range-num{font-family:var(--fade-mono);color:var(--fade-muted);min-width:52px;text-align:right;white-space:nowrap}
 .fade-cast{display:flex;gap:4px;flex-wrap:wrap}
 .fade-cast button{height:26px;display:inline-flex;align-items:center;gap:4px;padding:0 8px;border-radius:99px;border:1px solid var(--fade-line);color:var(--fade-muted);font-size:9px;background:transparent;cursor:pointer}
 .fade-cast button[data-a="1"]{color:var(--fade-text);border-color:var(--fade-line-2);background:var(--fade-surface)}
@@ -412,21 +428,59 @@ button.fade-marker:hover{color:var(--fade-text)}
 .fade-menu button{display:flex;align-items:center;gap:8px;padding:10px 8px;border:0;border-bottom:1px solid var(--fade-line);background:transparent;color:var(--fade-text);text-align:left;font-size:11px;cursor:pointer;width:100%}
 .fade-menu button:hover{background:var(--fade-surface)}
 .fade-menu small{color:var(--fade-faint);font-size:9px;display:block}
-.fade-foot{flex:none;display:flex;justify-content:space-between;gap:8px;padding:7px 14px;border-top:1px solid var(--fade-line);color:var(--fade-faint);font-size:9px;font-family:var(--fade-mono)}
+.fade-foot{flex:none;align-items:center;display:flex;justify-content:space-between;gap:8px;padding:7px 14px;border-top:1px solid var(--fade-line);color:var(--fade-faint);font-size:9px;font-family:var(--fade-mono)}
 .fade-num{font-family:var(--fade-mono);font-variant-numeric:tabular-nums}
-@media (max-width:380px){
-  .fade-head{padding-left:10px;padding-right:10px}
-  .fade-body{padding-left:10px;padding-right:10px}
+.fade-root :is(.fade-meta,.fade-chap,.fade-healthpill,.fade-tag,.fade-layer,.fade-mini,.fade-qsub,.fade-curve-foot,.fade-range-num,.fade-sum,.fade-sheet-note,.fade-foot,.fade-tlh,.fade-tls,.fade-scale,.fade-budget-save,.fade-listmeta,.fade-sourcemeta,.fade-srow-h .count,.fade-person-sub,.fade-artifact-row dt){font-size:11px}
+.fade-root :is(.fade-issue-detail,.fade-btn,.fade-chip,.fade-link,.fade-sub,.fade-select,.fade-kicker,.fade-curve-sub,.fade-cast button,.fade-preset button,.fade-flabel,.fade-srow-h b,.fade-seg button,.fade-artifact-row dd,.fade-tlt,.fade-mcard-s,.fade-person-name){font-size:12px}
+.fade-root :is(.fade-issue-title,.fade-qtop,.fade-mcard-t,.fade-search input,.fade-input,.fade-srow-body,.fade-sourcebox .excerpt){font-size:13px}
+.fade-kicker{letter-spacing:.02em}
+.fade-root .fade-issue-title{margin-top:4px}
+.fade-root .fade-link{min-height:28px;margin-top:0}
+.fade-issue .fade-link{min-height:0;margin-top:4px}
+.fade-foot .fade-link{min-height:22px}
+.fade-root .fade-btn{min-height:32px}
+.fade-root .fade-mcard{width:100%}
+.fade-sheet-title h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fade-sheet-title .fade-iconbtn{margin-left:auto}
+.fade-sheet-title .fade-iconbtn:first-child{margin-left:0}
+.fade-sheet-title .fade-meta{flex:0 1 auto;min-width:0}
+.fade-field.fade-target{display:grid;grid-template-columns:46px auto 1fr 92px}
+.fade-target .fade-flabel:nth-child(3){text-align:right;width:auto}
+.fade-target .fade-stepper{justify-content:space-between}
+.fade-cast{min-width:0}
+.fade-cast button{max-width:100%;overflow:hidden}
+.fade-sheet-title .fade-meta{white-space:normal}
+.fade-root .fade-cfilter,.fade-root .fade-cseg button{min-height:28px;font-size:11px}
+.fade-curve-foot,.fade-series,.fade-sourcemeta,.fade-mcard-f,.fade-sum,.fade-scale{flex-wrap:wrap}
+.fade-root .fade-series{white-space:normal}
+.fade-root .fade-srow-body{line-height:1.75;color:var(--fade-text)}
+.fade-root .fade-sourcebox mark{background:color-mix(in srgb,#f7bc37 42%,transparent)}
+.fade-root .fade-foot{font-size:10.5px}
+.fade-root .fade-quick .fade-qsub{white-space:normal}
+.fade-root .fade-nav .fade-cta:hover{background:var(--fade-brand);color:var(--fade-bg)}
+.fade-root[data-scheme="light"] .fade-nav .fade-cta:hover{color:white}
+@container fade (max-width:365px){
+  .fade-head,.fade-body,.fade-sheet-body,.fade-sheet-head,.fade-sheet-foot,.fade-foot{padding-left:10px;padding-right:10px}
+  .fade-title-row,.fade-bookrow,.fade-sheet-title{gap:4px}
   .fade-title{font-size:14px}
-  .fade-cta{padding:0 7px;font-size:9.5px}
-  .fade-nav .fade-tab{font-size:10.5px}
-  .fade-quick{grid-template-columns:1fr 1fr;gap:6px}
-  .fade-quick :first-child{grid-column:span 2}
+  .fade-ver{display:none}
+  .fade-cta{padding:0 7px}
+  .fade-qbtn{padding:7px 5px}
+  .fade-quick{gap:4px}
+  .fade-root .fade-qtop{font-size:12px;gap:3px}
+  .fade-root .fade-qsub,.fade-root .fade-chap{font-size:10.5px}
+  .fade-root .fade-budget-num{font-size:18px}
+  .fade-sheet-note{flex:1 0 100%}
+  .fade-sheet-foot{justify-content:flex-end}
+  .fade-field.fade-target{grid-template-columns:46px minmax(0,1fr)}
+  .fade-target .fade-flabel:nth-child(3){text-align:left}
+  .fade-sheet-title{flex-wrap:wrap}
+  .fade-sheet-title .fade-meta{order:1;flex-basis:100%}
+  .fade-sheet-title h2{max-width:calc(100% - 80px)}
+  .fade-root .fade-series{gap:5px}
 }
-@media (min-width:560px){
-  .fade-body{padding-left:18px;padding-right:18px}
-  .fade-head{padding-left:18px;padding-right:18px}
-  .fade-foot{padding-left:18px;padding-right:18px}
+@container fade (min-width:560px){
+  .fade-body,.fade-head,.fade-foot{padding-left:18px;padding-right:18px}
 }
 `
 
@@ -469,6 +523,7 @@ button.fade-marker:hover{color:var(--fade-text)}
     function useSessionMode(remote, sessionId, rootRef) {
       const [mode, setMode] = React.useState(null)
       const [saving, setSaving] = React.useState(false)
+      const [modeError, setModeError] = React.useState('')
       const pending = React.useRef(null)
       const sync = React.useCallback(async (next) => {
         if (!remote || !sessionId || pending.current?.write) return
@@ -478,11 +533,12 @@ button.fade-marker:hover{color:var(--fade-text)}
         try {
           const value = unwrap(await (request.write ? remote.setMode(sessionId, next) : remote.status(sessionId)))
           if (pending.current !== request) return
+          setModeError('')
           setMode((old) => old?.on === value.on && old?.controlled === value.controlled && old?.manualOn === value.manualOn ? old : value)
         } catch (error) {
           if (pending.current !== request) return
           setMode(null)
-          if (request.write) console.error('[novel-fade] 切换失败', error)
+          setModeError(request.write ? '切换未确认，请重试或使用 /memo status 核对。' : '未能读取会话开关，请重试。')
         } finally {
           if (pending.current === request) {
             pending.current = null
@@ -506,7 +562,7 @@ button.fade-marker:hover{color:var(--fade-text)}
           document.removeEventListener('visibilitychange', tick)
         }
       }, [sync, rootRef])
-      return { mode, saving, sync }
+      return { mode, saving, sync, modeError }
     }
 
     function usePanel(remote, sessionId, book) {
@@ -548,19 +604,17 @@ button.fade-marker:hover{color:var(--fade-text)}
         stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round',
         'aria-hidden': 'true', focusable: 'false', style: { flex: 'none', display: 'block' },
       }
-      if (name === 'brand') {
-        return h('svg', { width: 15, height: 15, viewBox: '0 0 15 15', fill: 'none', 'aria-hidden': 'true' },
-          h('path', { d: 'M2 4h11', stroke: 'white', strokeOpacity: .95, strokeWidth: 1.4, strokeLinecap: 'round' }),
-          h('path', { d: 'M2 7.5h8', stroke: 'white', strokeOpacity: .7, strokeWidth: 1.4, strokeLinecap: 'round' }),
-          h('path', { d: 'M2 11h4.5', stroke: 'white', strokeOpacity: .42, strokeWidth: 1.4, strokeLinecap: 'round' }))
-      }
+      if (name === 'brand') return h('svg', common,
+        h('path', { d: 'M8 4C6.2 2.7 3.7 2.4 1.5 3v9c2.1-.6 4.7-.3 6.5 1 1.8-1.3 4.4-1.6 6.5-1V3C12.3 2.4 9.8 2.7 8 4Zm0 0v9' }),
+        h('path', { d: 'M4 5.7l1.7.4M4 8.1l1.1.2', opacity: .72 }))
+      if (name === 'back') return h('svg', common, h('path', { d: 'M13.5 8H3m4.5-4.5L3 8l4.5 4.5' }))
       if (name === 'search') return h('svg', common, h('circle', { cx: 7, cy: 7, r: 4.2 }), h('path', { d: 'M10.2 10.2 14 14' }))
       if (name === 'spark') return h('svg', { ...common, fill: 'currentColor', stroke: 'none' },
         h('path', { d: 'M8 1.4l1.5 4.1 4.1 1.5-4.1 1.5L8 12.6 6.5 8.5 2.4 7l4.1-1.5L8 1.4z' }),
         h('path', { d: 'M13 9.4l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6.6-1.7z', opacity: .55 }))
       if (name === 'pin') return h('svg', common, h('path', { d: 'M9.7 2.2l4.1 4.1-2 .6-2.6 2.6.2 2.1-1.3 1.3-4.1-4.1 1.3-1.3 2.1.2 2.6-2.6.6-2z' }), h('path', { d: 'M6.2 9.8 2.5 13.5' }))
-      if (name === 'book') return h('svg', common, h('path', { d: 'M2.5 3h6A2 2 0 0 1 10.5 5v8H4.5A2 2 0 0 1 2.5 11V3z' }), h('path', { d: 'M2.5 3v8A2 2 0 0 0 4.5 13h6' }))
-      if (name === 'timeline') return h('svg', common, h('circle', { cx: 8, cy: 2.8, r: 1.3 }), h('path', { d: 'M8 4.4v8.4' }), h('path', { d: 'M5.5 12.8h5' }))
+      if (name === 'book') return h('svg', common, h('path', { d: 'M3 12.5v-9A1.5 1.5 0 0 1 4.5 2H13v9H4.5a1.5 1.5 0 0 0 0 3H13m-1.5-3v3M6 5h4M6 7.5h2' }))
+      if (name === 'timeline') return h('svg', common, h('path', { d: 'M2 6a6.1 6.1 0 1 1 .7 5M2 2v4h4M8 4.5V8l2.5 1.5' }))
       if (name === 'more') return h('svg', { ...common, fill: 'currentColor', stroke: 'none' }, h('circle', { cx: 3.2, cy: 8, r: 1.2 }), h('circle', { cx: 8, cy: 8, r: 1.2 }), h('circle', { cx: 12.8, cy: 8, r: 1.2 }))
       if (name === 'refresh') return h('svg', common, h('path', { d: 'M13 6.3A5 5 0 1 0 13.5 9' }), h('path', { d: 'M13.5 3v3.5H10' }))
       if (name === 'close') return h('svg', common, h('path', { d: 'M3.5 3.5l9 9M12.5 3.5l-9 9' }))
@@ -580,7 +634,7 @@ button.fade-marker:hover{color:var(--fade-text)}
 
     function Chip({ active, onClick, children, title }) {
       return h('button', {
-        type: 'button', className: 'fade-chip', 'data-a': active ? '1' : '0', onClick, title,
+        type: 'button', className: 'fade-chip', 'aria-pressed': active, 'data-a': active ? '1' : '0', onClick, title,
       }, children)
     }
 
@@ -598,7 +652,7 @@ button.fade-marker:hover{color:var(--fade-text)}
     }
 
     function Loading({ label }) {
-      return h('div', { className: 'fade-loading' }, h('span', { className: 'fade-spin' }), label ?? '读取中…')
+      return h('div', { className: 'fade-loading', role: 'status' }, h('span', { className: 'fade-spin' }), label ?? '读取中…')
     }
 
     function ErrorBox({ error, onRetry }) {
@@ -615,17 +669,40 @@ button.fade-marker:hover{color:var(--fade-text)}
     }
 
     function Sheet({ title, subtitle, onClose, children, footer, wide }) {
-      React.useEffect(() => {
-        const onKey = (event) => { if (event.key === 'Escape') onClose?.() }
-        window.addEventListener('keydown', onKey)
-        return () => window.removeEventListener('keydown', onKey)
-      }, [onClose])
+      const { back, active } = React.useContext(SheetNav)
+      const dialog = React.useRef(null)
+      React.useLayoutEffect(() => {
+        if (!active) return
+        const trigger = document.activeElement
+        dialog.current?.focus({ preventScroll: true })
+        return () => { if (trigger?.isConnected) trigger.focus({ preventScroll: true }) }
+      }, [active])
+      const onKeyDown = (event) => {
+        if (event.nativeEvent.isComposing) return
+        if (event.key === 'Escape') {
+          event.stopPropagation()
+          event.preventDefault()
+          if (back) back()
+          else onClose()
+        } else if (event.key === 'Tab') {
+          const nodes = [...dialog.current.querySelectorAll('button, input, select, [tabindex="0"]')]
+            .filter(node => !node.disabled && node.getClientRects().length)
+          const start = nodes[0]
+          const end = nodes.at(-1)
+          if (event.target === dialog.current || event.target === (event.shiftKey ? start : end)) {
+            event.preventDefault()
+            const target = event.shiftKey ? end : start
+            target?.focus()
+          }
+        }
+      }
       return h(React.Fragment, null,
         h('div', { className: 'fade-sheet-mask', onClick: onClose }),
-        h('div', { className: 'fade-sheet', role: 'dialog', 'aria-modal': 'true', style: wide ? { maxHeight: '94%' } : undefined },
+        h('div', { className: 'fade-sheet', ref: dialog, tabIndex: -1, onKeyDown, role: 'dialog', 'aria-label': title, 'aria-modal': 'true', style: wide ? { maxHeight: '94%' } : undefined },
           h('div', { className: 'fade-sheet-head' },
             h('div', { className: 'fade-grab' }),
             h('div', { className: 'fade-sheet-title' },
+              back ? h('button', { type: 'button', className: 'fade-iconbtn', 'aria-label': '返回上一级', title: '返回上一级 (Esc)', onClick: back }, h(Icon, { name: 'back' })) : null,
               h('h2', null, title),
               subtitle ? h('span', { className: 'fade-meta' }, subtitle) : null,
               h('div', { className: 'fade-grow' }),
@@ -644,23 +721,20 @@ button.fade-marker:hover{color:var(--fade-text)}
       const counts = health?.counts ?? {}
       const actionable = (counts.block ?? 0) + (counts.warn ?? 0)
       const total = actionable
-      const tone = counts.block ? 'var(--fade-danger)' : counts.warn ? 'var(--fade-warn)' : 'var(--fade-ok)'
-      return h('section', { className: 'fade-card' },
+      return h('section', { className: 'fade-card fade-health', tabIndex: -1 },
         h('div', { className: 'fade-card-h' },
-          h('div', { className: 'fade-kicker' }, '记忆健康'),
-          h('div', { className: 'fade-meta' }, health?.chapter ? `第 ${health.chapter} 章 · 只读` : '只读')),
-        h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 8, margin: '2px 0 3px' } },
-          h('div', { className: 'fade-hero', style: { color: total ? 'var(--fade-text)' : 'var(--fade-ok)' } },
-            total ? `${total} 项待处理` : (counts.info ? `本章体检 · ${counts.info} 条提醒` : '本章体检 · 通过')),
-          total ? h('div', { className: 'fade-sub' },
-            `${counts.block ? `${counts.block} 项阻断` : ''}${counts.block && counts.warn ? ' · ' : ''}${counts.warn ? `${counts.warn} 项待确认` : ''}${counts.info ? `${counts.block || counts.warn ? ' · ' : ''}${counts.info} 条提醒` : ''}`) : null),
+          h('div', { className: 'fade-kicker' }, '写前检查'),
+          h('div', { className: 'fade-meta' }, health?.chapter ? `第 ${health.chapter} 章` : '只读')),
+        h('div', { className: 'fade-checkline' },
+          h('b', { style: { color: counts.block ? 'var(--fade-danger)' : total ? 'var(--fade-warn)' : 'var(--fade-ok)' } },
+            total ? `${total} 项待处理` : '检查通过'),
+          counts.info ? h('span', { className: 'fade-sub' }, `${counts.info} 条提醒`) : null),
         issues.length
-          ? h('div', null, issues.map((issue) => h('button', {
+          ? h('div', null, issues.map((issue) => h(issue.action ? 'button' : 'div', {
             key: issue.id,
-            type: 'button',
+            type: issue.action ? 'button' : undefined,
             className: 'fade-issue',
-            style: { border: 0, background: 'transparent', textAlign: 'left', padding: '9px 0 8px', color: 'inherit', cursor: 'pointer', width: '100%' },
-            onClick: () => onAction?.(issue.action),
+            onClick: issue.action ? () => onAction(issue.action) : undefined,
           },
           h('span', { className: `fade-issue-bar ${issue.severity === 'block' ? '' : issue.severity === 'warn' ? 'warn' : 'info'}` }),
           h('div', null,
@@ -684,28 +758,23 @@ button.fade-marker:hover{color:var(--fade-text)}
     function BudgetCard({ snapshot }) {
       const overview = snapshot?.overview ?? {}
       const savings = overview.savings ?? {}
-      const currency = overview.currency
       const budget = overview.budget ?? {}
-      const ratio = currency?.ratio != null
-        ? currency.ratio
-        : (savings.rawChars ? savings.memChars / savings.rawChars : null)
+      const ratio = savings.rawChars ? savings.memChars / savings.rawChars : null
       const saved = savings.savedTokens
-      const scope = currency
-        ? `本章 ${fmt(currency.rawChars)} 字 → 记忆 ${fmt(currency.memChars)} 字`
-        : savings.rawChars
-          ? `${savings.chapterCount} 章 ${fmt(savings.rawChars)} → ${fmt(savings.memChars)} 字`
-          : '还没有可统计的章'
+      const scope = savings.rawChars
+        ? `${savings.chapterCount} 章 ${fmt(savings.rawChars)} → ${fmt(savings.memChars)} 字`
+        : '还没有可统计的章'
       return h('section', { className: 'fade-card' },
         h('div', { className: 'fade-card-h' },
-          h('div', { className: 'fade-kicker' }, '记忆预算'),
+          h('div', { className: 'fade-kicker' }, '全书记忆开销估算'),
           h('div', { className: 'fade-meta' }, `${overview.chapters ?? 0} 章 · ${overview.cards?.active ?? 0} 张卡`)),
         h('div', { className: 'fade-budget-line' },
           h('div', { className: 'fade-budget-num', style: ratio != null && ratio > 1 ? { color: 'var(--fade-warn)' } : undefined },
-            ratio == null ? '—' : String(Math.round((1 - ratio) * 100)), ratio == null ? null : h('small', null, '%')),
-          h('div', { className: 'fade-budget-save' },
+            ratio == null ? '—' : (ratio > 1 ? '增加 ' : '精简 ') + Math.round(Math.abs(1 - ratio) * 100), ratio == null ? null : h('small', null, '%')),
+          h('div', { className: 'fade-budget-save', style: saved < 0 ? { color: 'var(--fade-warn)' } : undefined },
             h('div', null, saved == null ? '—' : saved >= 0 ? `省 ${fmt(saved)} token` : `多耗 ${fmt(-saved)} token`),
-            h('div', { style: { color: 'var(--fade-faint)' } }, `本章简报 ${fmt(budget.briefChars)} 字`))),
-        h(Bar, { value: ratio == null ? 0 : 1 - ratio, tone: ratio != null && ratio > 1 ? 'var(--fade-warn)' : undefined }),
+            h('div', { style: { color: 'var(--fade-faint)' } }, `简报估算 ${fmt(budget.briefChars)} 字`))),
+        ratio != null && ratio <= 1 ? h(Bar, { value: 1 - ratio }) : null,
         h('div', { className: 'fade-scale' }, h('span', null, scope), h('span', null, `预算 ${fmt(budget.budget)} 字`)))
     }
 
@@ -797,12 +866,12 @@ button.fade-marker:hover{color:var(--fade-text)}
       },
       h('div', { className: 'fade-curve-top' },
         h('div', null,
-          h('div', { className: 'fade-curve-kicker' }, 'RETENTION · V4 MODEL'),
+          h('div', { className: 'fade-curve-kicker' }, '记忆趋势'),
           h('div', { className: 'fade-curve-title' }, '记忆衰退曲线'),
           h('div', { className: 'fade-curve-sub' }, `第 ${curve.chapter} 章 · 可用度 A · ${curve.eligible ?? 0} 张纳入`)),
         h('div', { className: 'fade-curve-score' },
           h('b', null, curve.A == null ? '—' : Number(curve.A).toFixed(2)),
-          h('span', null, 'median A'))),
+          h('span', null, '可用度中位数'))),
       h('div', { className: 'fade-curve-mini', 'aria-hidden': 'true' },
         h('svg', { viewBox: '0 0 320 56', preserveAspectRatio: 'none' },
           h('line', { x1: 0, y1: 4 + (1 - 0.15) * 46, x2: 320, y2: 4 + (1 - 0.15) * 46, stroke: 'var(--fade-danger)', strokeOpacity: .35, strokeDasharray: '3 4' }),
@@ -815,28 +884,28 @@ button.fade-marker:hover{color:var(--fade-text)}
         h('span', null, `沉没 ${curve.sunk ?? 0} / 纳入 ${curve.eligible ?? 0}`),
         h('span', null, `保护 ${curve.protected ?? 0}`),
         legacy ? h('span', { className: 'warn' }, '模型预览') : null,
-        h('span', { className: 'go' }, '查看曲线 →')))
+        h('span', { className: 'go' }, '查看详情')))
     }
 
     function Overview({ snapshot, onPerson, onSearch, onSource, onProvenance, onBrief, onSeries, onHealthAction, onCurve }) {
       const people = snapshot.people ?? []
       return h(React.Fragment, null,
-        snapshot.health ? h(HealthCard, { health: snapshot.health, onAction: onHealthAction }) : null,
-        h(BudgetCard, { snapshot }),
-        h(CurveSummaryCard, { curve: snapshot.curve, onOpen: onCurve }),
         h('div', { className: 'fade-quick' },
           h('button', { type: 'button', className: 'fade-qbtn', 'data-p': '1', onClick: onSearch },
             h('div', { className: 'fade-qtop' }, h(Icon, { name: 'search', size: 12 }), '搜记忆'),
-            h('div', { className: 'fade-qsub' }, `${snapshot.overview?.cards?.active ?? 0} 张卡 · 人物`)),
+            h('div', { className: 'fade-qsub' }, `${snapshot.overview?.cards?.active ?? 0} 张卡`)),
           h('button', { type: 'button', className: 'fade-qbtn', onClick: onSource },
-            h('div', { className: 'fade-qtop' }, h(Icon, { name: 'book', size: 12 }), '补原文'),
+            h('div', { className: 'fade-qtop' }, h(Icon, { name: 'book', size: 12 }), '查原文'),
             h('div', { className: 'fade-qsub fade-source-counts' },
               h('span', null, `原文 ${snapshot.overview?.source?.chapters ?? 0} 章`),
               h('span', null, `沉淀 ${snapshot.overview?.chapters ?? 0} 章`))),
           h('button', { type: 'button', className: 'fade-qbtn', onClick: onProvenance },
-            h('div', { className: 'fade-qtop' }, h(Icon, { name: 'timeline', size: 12 }), '看溯源'),
+            h('div', { className: 'fade-qtop' }, h(Icon, { name: 'timeline', size: 12 }), '看变更'),
             h('div', { className: 'fade-qsub' }, '时间线 · 收据'))),
+        snapshot.health ? h(HealthCard, { health: snapshot.health, onAction: onHealthAction }) : null,
         h(PeopleCard, { people, onPerson }),
+        h(CurveSummaryCard, { curve: snapshot.curve, onOpen: onCurve }),
+        h(BudgetCard, { snapshot }),
         h(SeriesStrip, { companions: snapshot.companions, onOpen: onSeries }))
     }
 
@@ -877,16 +946,14 @@ button.fade-marker:hover{color:var(--fade-text)}
     }
 
     function MemoryPane({
-      snapshot, cards, total, hasMore, onMore, loadingMore, people,
+      snapshot, cards, total, hasMore, onMore, loadingMore, people, filtering, filterError, retry, moreError, hardOnly, onClearHard,
       query, onQuery, onSearchFocus, searchRef,
       pinnedOnly, onPinned, fadedOnly, onFaded,
       view, onView, onCard, onPerson, chapterFilter, onClearChapter,
     }) {
       const fadedCount = (snapshot.overview?.cards?.distribution?.gist ?? 0) + (snapshot.overview?.cards?.distribution?.feeling ?? 0)
       const pinnedCount = snapshot.overview?.pinned ?? cards.filter((card) => card.pinned).length
-      const shownPeople = query
-        ? people.filter((person) => `${person.name} ${(person.aliases ?? []).join(' ')} ${person.relationship ?? ''}`.includes(query))
-        : people
+      const shownPeople = people
       return h(React.Fragment, null,
         h('div', { className: 'fade-search' },
           h(Icon, { name: 'search', size: 14 }),
@@ -902,19 +969,22 @@ button.fade-marker:hover{color:var(--fade-text)}
             ? h('button', { type: 'button', className: 'fade-link', style: { marginTop: 0 }, onClick: () => onQuery('') }, '清空')
             : h('span', { className: 'kbd' }, '/')),
         h('div', { className: 'fade-seg' },
-          h('button', { type: 'button', 'data-a': view === 'cards' ? '1' : '0', onClick: () => onView('cards') }, `卡片 ${total}`),
-          h('button', { type: 'button', 'data-a': view === 'people' ? '1' : '0', onClick: () => onView('people') }, `人物 ${people.length}`)),
-        view === 'cards'
-          ? h(React.Fragment, null,
-            h('div', { className: 'fade-chips' },
-              h(Chip, { active: !pinnedOnly && !fadedOnly && !chapterFilter, onClick: () => { onPinned(false); onFaded(false); onClearChapter() } }, '全部'),
+          h('button', { type: 'button', 'aria-pressed': view === 'cards', 'data-a': view === 'cards' ? '1' : '0', onClick: () => onView('cards') }, `卡片 ${total}`),
+          h('button', { type: 'button', 'aria-pressed': view === 'people', 'data-a': view === 'people' ? '1' : '0', onClick: () => onView('people') }, `人物 ${people.length}`)),
+        view === 'cards' ? h('div', { className: 'fade-chips' },
+              h(Chip, { active: !pinnedOnly && !fadedOnly && !chapterFilter && !hardOnly, onClick: () => { onPinned(false); onFaded(false); onClearChapter(); onClearHard() } }, '全部'),
               h(Chip, { active: pinnedOnly, onClick: () => { onPinned(!pinnedOnly); onFaded(false) } }, `已钉住 ${pinnedCount}`),
               h(Chip, { active: fadedOnly, onClick: () => { onFaded(!fadedOnly); onPinned(false) } }, `已褪 ${fadedCount}`),
-              chapterFilter ? h(Chip, { active: true, onClick: onClearChapter }, `第 ${chapterFilter} 章 ×`) : null),
-            h('div', { className: 'fade-listmeta' }, h('span', null, `${total} 张 · 按章降序`), h('span', null, '⌄')),
+              hardOnly ? h(Chip, { active: true, onClick: onClearHard }, '硬契约 ×') : null,
+              chapterFilter ? h(Chip, { active: true, onClick: onClearChapter }, `第 ${chapterFilter} 章 ×`) : null) : null,
+        filtering ? h(Loading, { label: '检索记忆…' })
+          : filterError ? h(ErrorBox, { error: filterError, onRetry: retry })
+          : view === 'cards' ? h(React.Fragment, null,
+            h('div', { className: 'fade-listmeta' }, h('span', null, `已显示 ${cards.length} / ${total} 张`), h('span', null, '按章节从新到旧')) ,
             cards.length
               ? cards.map((card) => h(CardItem, { key: card.id, card, onOpen: onCard }))
-              : h(Empty, { title: '没有匹配的记忆' }, query ? '换更短的词，或清空筛选。' : '先写完一章跑 memo_digest。'),
+              : h(Empty, { title: '没有匹配的记忆' }, query || pinnedOnly || fadedOnly || hardOnly || chapterFilter ? '换个关键词，或点「全部」清除分类和章节筛选。' : '先写完一章跑 memo_digest。'),
+            moreError ? h('div', { className: 'fade-error', role: 'alert' }, moreError) : null,
             hasMore ? h('button', { type: 'button', className: 'fade-btn', onClick: onMore, disabled: loadingMore }, loadingMore ? '加载中…' : '加载更多') : null)
           : (shownPeople.length
             ? h('div', null, shownPeople.map((person) => h(PersonRow, { key: person.id, person, onOpen: onPerson })))
@@ -931,11 +1001,12 @@ button.fade-marker:hover{color:var(--fade-text)}
       ['forget', '遗忘'],
       ['restore', '恢复'],
       ['pin', '钉住'],
+      ['unpin', '取消钉住'],
     ]
     const TIMELINE_LABEL = { digest: '沉淀', replace: '重做', forget: '遗忘', restore: '恢复', pin: '钉住', unpin: '取消钉住' }
     const TIMELINE_TONE = { digest: '', replace: 'warn', forget: 'danger', restore: '', pin: '' }
 
-    function TimelinePane({ data, phase, error, onRetry, filter, onFilter, onOpen }) {
+    function TimelinePane({ data, phase, error, onRetry, filter, onFilter, onOpen, onPage, onReceipt }) {
       if (!data) return phase === 'error' ? h(ErrorBox, { error, onRetry }) : h(Loading, { label: '读取变更记录…' })
       if (data.exists === false) return h(Empty, { title: '这本书还没有变更记录' }, '第一次 digest 后，这里会出现时间线。')
       const entries = data.entries ?? []
@@ -944,7 +1015,9 @@ button.fade-marker:hover{color:var(--fade-text)}
           TIMELINE_TYPES.map(([id, label]) => h(Chip, {
             key: id, active: filter === id, onClick: () => onFilter(id),
           }, `${label} ${data.counts?.[id] ?? 0}`))),
-        h('div', { className: 'fade-listmeta' }, h('span', null, `${data.counts?.all ?? 0} 条 · 最新在前`), h('span', null, '只读')),
+        h('div', { className: 'fade-listmeta' },
+          h('span', null, `${data.counts?.[filter] ?? 0} 条 · 最新在前`),
+          data.page?.offset > 0 ? h(Btn, { onClick: () => onPage(Math.max(0, data.page.offset - data.page.limit)) }, '上一页') : null),
         entries.length
           ? h('div', { className: 'fade-tl' }, entries.map((entry, index) => h('div', { key: entry.eventId, className: 'fade-tlgroup' },
             h('div', { className: 'fade-tldate' }, h('b', null, dayLabel(entry.at)), h('span', null, clock(entry.at))),
@@ -952,7 +1025,7 @@ button.fade-marker:hover{color:var(--fade-text)}
               h('i', { className: TIMELINE_TONE[entry.type] ?? '' }),
               index < entries.length - 1 ? h('span', { className: 'line' }) : null),
             h('div', { className: 'fade-tlbody' },
-              h('div', { className: 'fade-tlcard', onClick: () => onOpen(entry) },
+              h('div', { className: 'fade-tlcard' },
                 h('div', { className: 'fade-tlh' },
                   h('span', { className: `fade-type ${entry.type}` }, TIMELINE_LABEL[entry.type] ?? entry.type),
                   entry.chapter ? h('span', null, `第 ${entry.chapter} 章`) : null,
@@ -960,41 +1033,49 @@ button.fade-marker:hover{color:var(--fade-text)}
                 h('div', { className: 'fade-tlt' }, entry.title),
                 entry.summary ? h('div', { className: 'fade-tls' }, entry.summary) : null,
                 h('div', { className: 'fade-tlf' },
-                  entry.artifactId ? h('span', { className: 'fade-mini' }, entry.artifactId) : null,
-                  entry.cardIds?.length ? h('span', { className: 'fade-mini' }, `${entry.cardIds.length} 张`) : null,
-                  entry.canOpen ? h('span', { className: 'fade-mini ok' }, '可打开') : null))))))
-          : h(Empty, { title: '这个筛选下没有事件' }, '换一个筛选。'))
+                  entry.chapter ? h(Btn, { onClick: () => onOpen(entry.chapter) }, '查看章节卡') : null,
+                  entry.artifactId ? h(Btn, { onClick: () => onReceipt(entry.artifactId), title: entry.artifactId }, '查看收据') : null,
+                  entry.cardIds?.length ? h('span', { className: 'fade-mini' }, `${entry.cardIds.length} 张卡`) : null))))))
+          : h(Empty, { title: '这个筛选下没有事件' }, '换一个筛选。'),
+        data.page?.hasMore ? h(Btn, { onClick: () => onPage(data.page.nextCursor) }, '下一页') : null)
     }
 
     function SourceResult({ result }) {
       if (!result) return null
-      if (!result.ok) return h(Empty, { title: '原文未缓存' }, result.message ?? '先 memo_ingest 把这一章存进来。')
-      if (!result.text) return h(Empty, { title: '没有命中' }, '换一个关键词，或直接看这一章。')
+      if (!result.ok) return h(ErrorBox, { error: result.message ?? '读取原文失败' })
+      // The remote locates the match in the whole chapter, not the excerpt.
+      const start = result.offset - result.excerptStart
+      const end = result.endOffset - result.excerptStart
+      const located = result.hits?.length && start >= 0 && end > start && end <= result.text.length
+      const excerpt = located ? h(React.Fragment, null,
+        result.text.slice(0, start), h('mark', null, result.text.slice(start, end)), result.text.slice(end)) : result.text
       return h('div', { className: 'fade-sourcebox' },
         result.stale === true
           ? h('div', { className: 'fade-stale' },
             h(Icon, { name: 'alert', size: 13 }),
-            h('span', null, '原文已变化，无法保证定位准确。记忆时的 sha 与当前文件不一致；建议重新 digest 这一章。'))
+            h('span', null, '原文已变化，当前片段与保存的版本不一致。请先核对章稿，再决定是否重新整理记忆。'))
           : null,
+        !result.text ? h(Empty, { title: '没有命中' }, '换个关键词，或清空后查看章首。') : null,
         h('div', { className: 'fade-sourcemeta' },
-          h('span', null, `第 ${result.chapter} 章 · 第 ${fmt(result.offset)} 字`),
+          h('span', null, `第 ${result.chapter} 章${result.text ? ` · 位置 ${result.offset + 1}` : ''}`),
           h('span', null, result.sha256 ? `sha ${shortHash(result.sha256)}${result.stale === false ? ' · 校验通过' : ''}` : 'sha 未校验')),
-        h('div', { className: 'excerpt' }, result.text),
+        h('div', { className: 'excerpt' }, excerpt),
         h('div', { className: 'fade-scroll-note', style: { marginTop: 6, color: 'var(--fade-faint)', fontSize: 9, fontFamily: 'var(--fade-mono)' } },
-          `共 ${fmt(result.total)} 字${result.truncated ? ' · 已截取' : ''}`))
+          `全章 ${fmt(result.total)} 字${located ? ' · 首个命中及前后文' : result.truncated ? ' · 仅展示片段' : ''}`))
     }
 
     function ArtifactLookup({ input, onInput, result, busy, onLookup }) {
       const artifact = result?.artifact
+      const ids = artifact?.cardIds?.length ? artifact.cardIds : artifact?.ids
       return h('section', { className: 'fade-card' },
         h('div', { className: 'fade-card-h' },
-          h('div', { className: 'fade-kicker' }, '按 ID 回查'),
+          h('div', { className: 'fade-kicker' }, '按收据 ID 回查'),
           h('div', { className: 'fade-meta' }, '只读')),
         h('div', { style: { display: 'flex', gap: 6 } },
           h('input', {
             className: 'fade-input', value: input, placeholder: 'digest:ch12:v2 / forget:… / pin:…',
             onChange: (event) => onInput(event.target.value),
-            onKeyDown: (event) => { if (event.key === 'Enter') onLookup(false) },
+            onKeyDown: (event) => { if (event.key === 'Enter' && !event.nativeEvent.isComposing && !busy) onLookup(false) },
             'aria-label': 'artifactId',
           }),
           h(Btn, { onClick: () => onLookup(false), disabled: busy || !input.trim() }, busy ? '查…' : '回查'),
@@ -1004,53 +1085,53 @@ button.fade-marker:hover{color:var(--fade-text)}
           : null,
         artifact
           ? h('dl', { className: 'fade-artifact-row', style: { marginTop: 9 } },
-            h('dt', null, 'kind'), h('dd', null, artifact.kind),
-            h('dt', null, 'revision'), h('dd', null, artifact.revision ?? '—（旧账）'),
-            h('dt', null, 'hash'), h('dd', { className: 'fade-num' }, shortHash(artifact.hash)),
-            h('dt', null, 'exists'), h('dd', null, artifact.exists === false ? '已被后续版本覆盖' : '仍在'),
-            h('dt', null, 'legacy'), h('dd', null, artifact.legacy ? '旧账，无完整收据' : '完整收据'),
-            h('dt', null, 'integrity'), h('dd', null, artifact.integrity ?? 'declared'),
-            artifact.ids?.length ? h('dt', null, 'ids') : null,
-            artifact.ids?.length ? h('dd', { className: 'fade-num' }, artifact.ids.join('、')) : null)
+            h('dt', null, '类型'), h('dd', null, TIMELINE_LABEL[artifact.kind] ?? artifact.kind),
+            h('dt', null, '记忆版本'), h('dd', null, artifact.revision ?? '—（旧账）'),
+            h('dt', null, '摘要值'), h('dd', { className: 'fade-num' }, shortHash(artifact.hash)),
+            h('dt', null, '状态'), h('dd', null, artifact.exists === false ? '已被后续版本覆盖' : '仍在'),
+            h('dt', null, '收据'), h('dd', null, artifact.legacy ? '旧账，无完整收据' : '完整收据'),
+            h('dt', null, '原文校验'), h('dd', null, ({ verified: '校验通过', stale: '原文已变化', unavailable: '无法校验', declared: '尚未校验' })[artifact.integrity] ?? '尚未校验'),
+            ids?.length ? h('dt', null, '关联卡片') : null,
+            ids?.length ? h('dd', { className: 'fade-num' }, ids.join('、')) : null)
           : null)
     }
 
     function ProvenancePane({
       view, onView, timeline, timelineData, timelineFilter, onTimelineFilter, onTimelineEntry,
-      sourceIndex, sourceChapter, onSourceChapter, sourceQuery, onSourceQuery, onLoadSource,
+      sourceIndex, indexState, sourceChapter, sourceQuery, onSourceQuery, onLoadSource, onPage, onReceipt,
       sourceResult, sourceBusy, artifactInput, onArtifactInput, artifactResult, artifactBusy, onArtifact,
     }) {
+      const chapters = sourceIndex?.chapters ?? []
+      const target = chapters.some(item => item.chapter === sourceChapter) ? sourceChapter : chapters.at(-1)?.chapter
       return h(React.Fragment, null,
-        h('div', { className: 'fade-seg' },
-          h('button', { type: 'button', 'data-a': view === 'timeline' ? '1' : '0', onClick: () => onView('timeline') }, `时间线 ${timeline?.counts?.all ?? 0}`),
-          h('button', { type: 'button', 'data-a': view === 'source' ? '1' : '0', onClick: () => onView('source') }, `原文 ${sourceIndex?.chapters?.length ?? 0}`)),
+        h('div', { className: 'fade-seg fade-trace' },
+          [['timeline', '时间线'], ['source', '原文'], ['receipt', '收据']].map(([id, label]) =>
+            h('button', { key: id, type: 'button', 'data-a': view === id ? '1' : '0', 'aria-pressed': view === id, onClick: () => onView(id) }, label))),
         view === 'timeline'
-          ? h(TimelinePane, { data: timeline, phase: timelineData.phase, error: timelineData.error, onRetry: timelineData.reload, filter: timelineFilter, onFilter: onTimelineFilter, onOpen: onTimelineEntry })
-          : h(React.Fragment, null,
-            h('div', { className: 'fade-search' },
-              h(Icon, { name: 'search', size: 14 }),
-              h('input', {
-                value: sourceQuery,
-                onChange: (event) => onSourceQuery(event.target.value),
-                onKeyDown: (event) => { if (event.key === 'Enter' && sourceChapter) onLoadSource(sourceChapter) },
-                placeholder: '在原文里找一句…',
-                'aria-label': '搜原文',
-              }),
-              h('button', { type: 'button', className: 'fade-link', style: { marginTop: 0 }, onClick: () => sourceChapter && onLoadSource(sourceChapter) }, '定位')),
-            sourceIndex?.chapters?.length
-              ? h('div', { className: 'fade-source-chapters' }, sourceIndex.chapters.map((entry) => h('button', {
-                key: entry.chapter, type: 'button', className: 'fade-source-ch', 'data-a': sourceChapter === entry.chapter ? '1' : '0',
-                onClick: () => onSourceChapter(entry.chapter),
-              },
-              h('b', null, `第 ${entry.chapter} 章`),
-              h('span', null, entry.title || '已存原文'),
-              h('span', { className: 'chars' }, `${fmt(entry.chars)} 字`))))
-              : h(Empty, { title: '还没有原文缓存' }, '新章 digest 会自动存；旧章用 memo_ingest。'),
-            sourceBusy ? h(Loading, { label: '读原文…' }) : h(SourceResult, { result: sourceResult }),
-            h(ArtifactLookup, {
-              input: artifactInput, onInput: onArtifactInput,
-              result: artifactResult, busy: artifactBusy, onLookup: onArtifact,
-            })))
+          ? h(TimelinePane, { data: timeline, phase: timelineData.phase, error: timelineData.error, onRetry: timelineData.reload, filter: timelineFilter, onFilter: onTimelineFilter, onOpen: onTimelineEntry, onPage, onReceipt })
+          : view === 'receipt'
+            ? h(ArtifactLookup, { input: artifactInput, onInput: onArtifactInput, result: artifactResult, busy: artifactBusy, onLookup: onArtifact })
+            : indexState.error ? h(ErrorBox, { error: indexState.error, onRetry: indexState.reload })
+            : !sourceIndex ? h(Loading, { label: '读取原文目录…' })
+            : !target ? h(Empty, { title: '还没有存入原文' }, '完稿后用 memo_digest 保存，已有章节可用 memo_ingest 单独补入。')
+            : h(React.Fragment, null,
+              h('div', { className: 'fade-source-picker' },
+                h('select', { 'aria-label': '选择原文章节', className: 'fade-select', value: target, onChange: e => onLoadSource(Number(e.target.value)) },
+                  [...chapters].reverse().map(entry => h('option', { key: entry.chapter, value: entry.chapter },
+                    `第 ${entry.chapter} 章 · ${entry.title || '已存原文'} · ${fmt(entry.chars)} 字`))),
+                h(Btn, { onClick: () => { onSourceQuery(''); onLoadSource(target, '') } }, '看章首')),
+              h('div', { className: 'fade-search' },
+                h(Icon, { name: 'search', size: 14 }),
+                h('input', {
+                  value: sourceQuery, onChange: e => onSourceQuery(e.target.value),
+                  onKeyDown: e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) onLoadSource(target) },
+                  placeholder: '在所选章节里找一句…', 'aria-label': '搜原文',
+                }),
+                h('button', { type: 'button', className: 'fade-link', onClick: () => onLoadSource(target) }, '定位')),
+              sourceBusy ? h(Loading, { label: '读原文…' })
+                : sourceResult && (!sourceResult.chapter || sourceResult.chapter === target)
+                  ? h(SourceResult, { result: sourceResult })
+                  : h(Empty, { title: '选择章节，核对原句' }, '输入关键词后按回车定位，或点「看章首」阅读片段。')))
     }
 
     /* ════════════════════════════════════════════════════════════════════════
@@ -1073,107 +1154,117 @@ button.fade-marker:hover{color:var(--fade-text)}
       const [chapterFilter, setChapterFilter] = React.useState(null)
       const [pinnedOnly, setPinnedOnly] = React.useState(false)
       const [fadedOnly, setFadedOnly] = React.useState(false)
-      const [filtered, setFiltered] = React.useState(null)
-      const [more, setMore] = React.useState([])
-      const [moreBusy, setMoreBusy] = React.useState(false)
+      const [hardOnly, setHardOnly] = React.useState(false)
+      const [paging, setPaging] = React.useState(null)
+      const [history, setHistory] = React.useState([])
       const [sheet, setSheet] = React.useState(harness?.sheet ?? null)
       const [timelineFilter, setTimelineFilter] = React.useState('all')
+      const [cursor, setCursor] = React.useState(0)
       const [sourceChapter, setSourceChapter] = React.useState(null)
       const [sourceQuery, setSourceQuery] = React.useState('')
       const [sourceRequest, setSourceRequest] = React.useState(null)
       const [artifactInput, setArtifactInput] = React.useState('')
       const [artifactRequest, setArtifactRequest] = React.useState(null)
-      const [width, setWidth] = React.useState(420)
-      const [scheme] = React.useState(() => detectScheme())
+      const [scheme, setScheme] = React.useState(detectScheme)
       const rootRef = React.useRef(null)
       const searchRef = React.useRef(null)
-      const { mode, saving, sync } = useSessionMode(remote, sessionId, rootRef)
-
-      const snapshot = filtered ?? base
-      const book = snapshot?.book ?? bookPicked ?? null
+      const bodyRef = React.useRef(null)
+      const focusSearch = React.useRef(false)
+      const { mode, saving, sync, modeError } = useSessionMode(remote, sessionId, rootRef)
+      const snapshot = base
+      const book = base?.book
+      const ready = Boolean(book && base?.exists)
+      const closeSheets = () => { setHistory([]); setSheet(null) }
+      const push = (next) => {
+        if (sheet) setHistory(prev => [...prev, sheet])
+        setSheet(next)
+      }
+      const back = () => {
+        setSheet(history.at(-1))
+        setHistory(prev => prev.slice(0, -1))
+      }
+      const goSearch = () => {
+        setMemoryView('cards')
+        if (tab === 'memory') searchRef.current?.focus()
+        else { focusSearch.current = true; setTab('memory') }
+      }
+      const onShortcut = event => {
+        if (!ready || sheet || event.defaultPrevented || event.repeat || event.nativeEvent.isComposing ||
+            event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
+            event.target.closest('input,textarea,select,[contenteditable=true]')) return
+        if (event.key === '/') goSearch()
+        else if (event.key === 'b') setSheet({ type: 'brief' })
+        else return
+        event.preventDefault()
+        event.stopPropagation()
+      }
+      React.useLayoutEffect(() => {
+        if (bodyRef.current) bodyRef.current.scrollTop = 0
+        if (tab === 'memory' && focusSearch.current) {
+          focusSearch.current = false
+          searchRef.current?.focus()
+        }
+      }, [tab, memoryView, provenanceView, chapterFilter, cursor, timelineFilter, book])
+      React.useEffect(() => {
+        const refreshScheme = () => setScheme(detectScheme())
+        const observer = new MutationObserver(refreshScheme)
+        for (const node of [document.body, document.documentElement]) {
+          observer.observe(node, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] })
+        }
+        const media = window.matchMedia('(prefers-color-scheme: dark)')
+        media.addEventListener('change', refreshScheme)
+        return () => { observer.disconnect(); media.removeEventListener('change', refreshScheme) }
+      }, [])
 
       React.useEffect(() => {
         const id = setTimeout(() => setDebounced(query.trim()), 240)
         return () => clearTimeout(id)
       }, [query])
 
-      React.useEffect(() => {
-        if (!remote || !sessionId) return undefined
-        const onKey = (event) => {
-          const el = event.target
-          const tag = el?.tagName
-          if (tag === 'INPUT' || tag === 'TEXTAREA' || el?.isContentEditable) return
-          if (event.key === '/') {
-            event.preventDefault()
-            searchRef.current?.focus()
-          } else if (event.key === 'b') {
-            event.preventDefault()
-            setSheet({ type: 'brief' })
-          }
+      // The book, the writing target and the health report always come from
+      // the unfiltered snapshot. Only the memory list uses a filtered page.
+      const filters = React.useMemo(() => {
+        if (!debounced && !chapterFilter && !pinnedOnly && !fadedOnly && !hardOnly) return null
+        return {
+          ...(debounced && { query: debounced }),
+          ...(chapterFilter && { chapter: chapterFilter }),
+          ...(pinnedOnly && { pinned: true }),
+          ...(fadedOnly && { permission: ['gist', 'feeling'] }),
+          ...(hardOnly && { layer: 'L0' }),
         }
-        window.addEventListener('keydown', onKey)
-        return () => window.removeEventListener('keydown', onKey)
-      }, [remote, sessionId])
-
-      React.useEffect(() => {
-        if (!rootRef.current || typeof ResizeObserver !== 'function') return undefined
-        const observer = new ResizeObserver((entries) => {
-          const next = entries[0]?.contentRect?.width
-          if (next && Math.abs(next - width) > 24) setWidth(Math.round(next))
-        })
-        observer.observe(rootRef.current)
-        return () => observer.disconnect()
-      }, [width])
-
-      const hasFilter = Boolean(debounced || chapterFilter || pinnedOnly || fadedOnly)
-      React.useEffect(() => {
-        if (!hasFilter || !remote || !sessionId) {
-          setFiltered(null)
-          return undefined
-        }
-        let cancelled = false
-        const options = { limit: 60 }
-        if (bookPicked) options.book = bookPicked
-        if (debounced) options.query = debounced
-        if (chapterFilter) options.chapter = chapterFilter
-        if (pinnedOnly) options.pinned = true
-        if (fadedOnly) options.permission = ['gist', 'feeling']
-        remote.panel(sessionId, options)
-          .then(unwrap)
-          .then((value) => { if (!cancelled) setFiltered(value) })
-          .catch((error) => { if (!cancelled) console.error('[novel-fade] 筛选失败', error) })
-        return () => { cancelled = true }
-      }, [hasFilter, debounced, chapterFilter, pinnedOnly, fadedOnly, remote, sessionId, bookPicked])
-
-      const cards = React.useMemo(() => {
-        const rows = [...(snapshot?.cards ?? []), ...more]
-        rows.sort((a, b) => ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || ((b.chapter ?? 0) - (a.chapter ?? 0)))
-        return rows
-      }, [snapshot?.cards, more])
-      const totalCards = snapshot?.pagination?.total ?? cards.length
+      }, [debounced, chapterFilter, pinnedOnly, fadedOnly, hardOnly])
+      const filtered = useProvenance(remote, sessionId, base, 'panel', filters)
+      const list = filters ? filtered.data : base
+      const page = paging?.list === list ? paging : null
+      const cards = [...(list?.cards ?? []), ...(page?.extra ?? [])]
+      const totalCards = list?.pagination?.total ?? cards.length
       const hasMore = totalCards > cards.length
-
-      React.useEffect(() => { setMore([]) }, [snapshot?.generatedAt, debounced, chapterFilter, pinnedOnly, fadedOnly])
-
+      const requestRef = React.useRef(null)
+      React.useLayoutEffect(() => {
+        requestRef.current = null
+        setPaging(null)
+      }, [list, query])
       const provenance = tab === 'provenance' ? base : null
       const sourceView = provenanceView === 'source' ? provenance : null
-      const timelineOptions = React.useMemo(() => ({ filter: timelineFilter, limit: 50 }), [timelineFilter])
-      const timeline = useProvenance(remote, sessionId, provenance, 'timeline', timelineOptions)
-      const sourceIndex = useProvenance(remote, sessionId, provenance, 'sourceIndex', EMPTY_OPTS)
+      const timelineOptions = React.useMemo(() => ({ filter: timelineFilter, cursor, limit: 50 }), [timelineFilter, cursor])
+      const timeline = useProvenance(remote, sessionId, provenanceView === 'timeline' ? provenance : null, 'timeline', timelineOptions)
+      const sourceIndex = useProvenance(remote, sessionId, sourceView, 'sourceIndex', EMPTY_OPTS)
       const source = useProvenance(remote, sessionId, sourceView, 'sourceSlice', sourceRequest)
-      const artifact = useProvenance(remote, sessionId, sourceView, 'artifact', artifactRequest)
+      const artifact = useProvenance(remote, sessionId, provenanceView === 'receipt' ? provenance : null, 'artifact', artifactRequest)
 
       const switchBook = (next) => {
-        if (!next || next === snapshot?.book) return
+        if (next && next === snapshot?.book) return
         setBookPicked(next)
         setQuery('')
         setDebounced('')
         setChapterFilter(null)
         setPinnedOnly(false)
         setFadedOnly(false)
-        setFiltered(null)
-        setMore([])
-        setSheet(null)
+        setHardOnly(false)
+        closeSheets()
+        setMemoryView('cards')
+        setProvenanceView('timeline')
+        setCursor(0)
         setTab('overview')
         setTimelineFilter('all')
         setSourceChapter(null)
@@ -1184,25 +1275,25 @@ button.fade-marker:hover{color:var(--fade-text)}
       }
 
       const loadMore = async () => {
-        if (!remote || !sessionId || moreBusy) return
-        setMoreBusy(true)
+        if (!list || requestRef.current || query.trim() !== debounced) return
+        const token = {}
+        requestRef.current = token
+        const extra = page?.extra ?? []
+        setPaging({ list, extra, busy: true })
         try {
-          const options = { offset: cards.length, limit: 60 }
-          if (bookPicked) options.book = bookPicked
-          if (debounced) options.query = debounced
-          if (chapterFilter) options.chapter = chapterFilter
-          if (pinnedOnly) options.pinned = true
-          if (fadedOnly) options.permission = ['gist', 'feeling']
-          const next = unwrap(await remote.panel(sessionId, options))
-          setMore((prev) => {
-            const seen = new Set((snapshot?.cards ?? []).map((card) => card.id))
-            for (const card of prev) seen.add(card.id)
-            return prev.concat((next.cards ?? []).filter((card) => !seen.has(card.id)))
-          })
+          const next = unwrap(await remote.panel(sessionId, { ...filters, book, offset: cards.length, limit: 60 }))
+          if (requestRef.current !== token) return
+          if (next.book !== book || next.revision !== list.revision || next.pagination?.total !== totalCards) {
+            throw new Error('记忆已变化，请刷新后再继续。')
+          }
+          const seen = new Set(cards.map(card => card.id))
+          const added = (next.cards ?? []).filter(card => !seen.has(card.id))
+          if (!added.length) throw new Error('没有读到新卡片，请刷新。')
+          setPaging({ list, extra: [...extra, ...added] })
         } catch (error) {
-          console.error('[novel-fade] 加载更多失败', error)
+          if (requestRef.current === token) setPaging({ list, extra, error: String(error.message ?? error) })
         } finally {
-          setMoreBusy(false)
+          if (requestRef.current === token) requestRef.current = null
         }
       }
 
@@ -1212,22 +1303,22 @@ button.fade-marker:hover{color:var(--fade-text)}
         setChapterFilter(null)
         setPinnedOnly(false)
         setFadedOnly(false)
-        setFiltered(null)
+        setHardOnly(false)
       }
 
       const openPerson = (name) => {
         if (!name) return
-        setSheet({ type: 'character', name })
+        push({ type: 'character', name })
       }
 
       const openSource = (chapter, search = '') => {
-        setSheet({ type: 'source', chapter, query: search })
+        push({ type: 'source', chapter, query: search })
       }
 
-      const loadSource = (chapter) => {
+      const loadSource = (chapter, text = sourceQuery) => {
         if (!book || !chapter) return
         setSourceChapter(chapter)
-        setSourceRequest({ book, chapter, query: sourceQuery.trim() })
+        setSourceRequest({ book, chapter, query: text.trim() })
       }
 
       const loadArtifact = (verify) => {
@@ -1235,19 +1326,27 @@ button.fade-marker:hover{color:var(--fade-text)}
         setArtifactRequest({ book, artifactId: artifactInput.trim(), verify: verify === true })
       }
 
+      const showChapter = (chapter) => {
+        clearFilters()
+        setTab('memory')
+        setMemoryView('cards')
+        setChapterFilter(chapter)
+        closeSheets()
+      }
       const healthAction = (action) => {
         if (!action) return
-        if (action.kind === 'brief') { setSheet({ type: 'brief' }); return }
+        if (action.kind === 'brief') { setSheet({ type: 'brief', chapter: action.chapter }); return }
+        if (action.layer === 'L0') { showChapter(null); setHardOnly(true); return }
+        if (action.missing) { setSheet({ type: 'help', action }); return }
+        if (action.kind === 'source') { openSource(action.chapter); return }
+        if (action.kind === 'thread') { setSheet({ type: 'thread', action }); return }
         if (action.cardId) {
-          const card = (snapshot?.cards ?? []).find((item) => item.id === action.cardId)
+          const card = base.cards.find(item => item.id === action.cardId)
           if (card) { setSheet({ type: 'card', card }); return }
+          setSheet({ type: 'lookup', cardId: action.cardId })
+          return
         }
-        if (Number.isInteger(action.chapter) && action.chapter > 0) {
-          setTab('memory')
-          setMemoryView('cards')
-          setChapterFilter(action.chapter)
-          setSheet(null)
-        }
+        if (action.chapter) showChapter(action.chapter)
       }
 
       const navTabs = [
@@ -1260,7 +1359,7 @@ button.fade-marker:hover{color:var(--fade-text)}
 
       const header = h('div', { className: 'fade-head' },
         h('div', { className: 'fade-title-row' },
-          h('div', { className: 'fade-brand' }, h(Icon, { name: 'brand' })),
+          h('div', { className: 'fade-brand' }, h(Icon, { name: 'brand', size: 18 })),
           h('span', { className: 'fade-title' }, '长篇记忆'),
           mode?.controlled
             ? h('span', {
@@ -1268,65 +1367,83 @@ button.fade-marker:hover{color:var(--fade-text)}
               title: `故事总控管理本会话，使用 /cue on 或 /cue off 切换。独立偏好为${mode.manualOn ? '开' : '关'}。`,
             }, mode.on ? '总控已开' : '总控已关')
             : mode
-              ? h(React.Fragment, null,
-                h('button', {
+              ? h('button', {
                   type: 'button', className: 'fade-switch', 'data-on': mode.on ? '1' : '0',
-                  disabled: saving, onClick: () => sync(!mode.on),
+                  role: 'switch', 'aria-checked': mode.on, disabled: saving,
+                  onClick: () => sync(!mode.on),
                   'aria-label': mode.on ? '关闭褪色记忆' : '开启褪色记忆',
-                  title: '切换 /memo on | off',
-                }),
-                h('span', { className: 'fade-switch-label' }, mode.on ? '开' : '关'))
-              : h('span', { className: 'fade-switch-label', title: '暂未获取开关状态，请刷新' }, '…'),
+                  title: '仅切换本会话的记忆工具，等同 /memo on 或 off',
+                }, h('span', { className: 'fade-switch-track' }), saving ? '切换中' : mode.on ? '已开启' : '已关闭')
+              : h('span', { className: 'fade-switch-label' }, modeError ? '未知' : '同步中'),
           snapshot?.revision != null ? h('span', { className: 'fade-ver' }, `v${snapshot.revision}`) : null,
           h('div', { className: 'fade-grow' }),
           h('button', {
-            type: 'button', className: 'fade-iconbtn', 'aria-label': '协作状态',
+            type: 'button', className: 'fade-iconbtn', 'aria-label': '协作状态', title: '查看插件协作状态', disabled: !ready,
             onClick: () => setSheet({ type: 'companions' }),
           }, h(Icon, { name: 'more' })),
           h('button', {
-            type: 'button', className: 'fade-iconbtn', 'aria-label': '刷新',
-            onClick: () => { clearFilters(); sync(); panel.reload() },
+            type: 'button', className: 'fade-iconbtn', 'aria-label': '刷新', title: '刷新当前书籍，保留检索条件',
+            disabled: panel.phase === 'loading',
+            onClick: () => {
+              sync()
+              if (!bookPicked && book) setBookPicked(book)
+              else panel.reload()
+            },
           }, h(Icon, { name: 'refresh' }))),
-        h('div', { className: 'fade-bookrow' },
+        modeError ? h('div', { className: 'fade-error', role: 'alert' }, modeError, h(Btn, { onClick: () => sync() }, '重试')) : null,
+        ready ? h('div', { className: 'fade-bookrow' },
           snapshot && (snapshot.books?.length ?? 0) > 1
             ? h('select', {
               className: 'fade-select', value: snapshot.book ?? '', onChange: (event) => switchBook(event.target.value),
               'aria-label': '切换书',
             }, snapshot.books.map((entry) => h('option', { key: entry.book, value: entry.book }, entry.title || entry.book)))
-            : h('button', {
-              type: 'button', className: 'fade-book',
-              onClick: () => { if (snapshot?.books?.length > 1) setSheet({ type: 'books' }) },
-              title: snapshot?.title ?? snapshot?.book ?? '',
-            }, h('b', null, snapshot?.title ?? snapshot?.book ?? '正在读取…'), snapshot?.books?.length > 1 ? h(Icon, { name: 'chevron', size: 10 }) : null),
-          snapshot?.chapter ? h('span', { className: 'fade-chap' }, `第 ${snapshot.chapter} 章`) : null,
+            : h('span', { className: 'fade-book', title: snapshot.title || book }, h('b', null, snapshot.title || book)),
+          snapshot?.chapter ? h('span', { className: 'fade-chap' }, `待写 第 ${snapshot.chapter} 章`) : null,
           snapshot?.health
             ? h('button', {
               type: 'button', className: 'fade-healthpill', 'data-ok': healthTotal ? '0' : '1',
-              onClick: () => setTab('overview'),
-              title: '看本章体检',
-            }, h('i', { className: 'fade-dot' }), healthTotal ? `${healthTotal} 项` : '通过')
-            : null),
-        h('div', { className: 'fade-nav' },
+              onClick: () => {
+                setTab('overview')
+                requestAnimationFrame(() => {
+                  const health = rootRef.current?.querySelector('.fade-health')
+                  health?.focus({ preventScroll: true })
+                  health?.scrollIntoView({ block: 'nearest' })
+                })
+              },
+              title: '查看写前检查',
+            }, h('i', { className: 'fade-dot' }), healthTotal ? `${healthTotal} 项待查` : '通过')
+            : null) : null,
+        ready ? h('div', { className: 'fade-nav' },
           navTabs.map(([id, label]) => h('button', {
-            key: id, type: 'button', className: 'fade-tab', 'data-a': tab === id ? '1' : '0',
-            onClick: () => { setTab(id); setSheet(null) },
+            key: id, type: 'button', className: 'fade-tab', 'aria-pressed': tab === id, 'data-a': tab === id ? '1' : '0',
+            onClick: () => { setTab(id); bodyRef.current.scrollTop = 0 },
           }, label)),
           h('button', {
             type: 'button', className: 'fade-cta', onClick: () => setSheet({ type: 'brief' }),
             title: '生成下一章简报',
-          }, h(Icon, { name: 'spark', size: 11 }), '本章简报')))
+          }, h(Icon, { name: 'spark', size: 11 }), '写前简报')) : null)
 
       let body = null
       if (panel.phase === 'loading' && !snapshot) body = h(Loading, { label: '读取记忆…' })
-      else if (panel.phase === 'error' && !snapshot) body = h(ErrorBox, { error: panel.error, onRetry: panel.reload })
+      else if (panel.phase === 'error' && !snapshot) body = h(React.Fragment, null,
+        h(ErrorBox, { error: panel.error, onRetry: panel.reload }),
+        bookPicked ? h(Btn, { onClick: () => switchBook(null) }, '重新读取工作区书目') : null)
       else if (!snapshot) body = h(Empty, { title: '还没有数据' }, '检查当前工作区是否已 /memo on。')
       else if (snapshot.exists === false) {
-        body = h(Empty, { title: '这个工作区还没有 fade 记忆' }, snapshot.message ?? '先 /memo on，写完一章跑 memo_digest。')
+        body = h('section', { className: 'fade-card fade-welcome' },
+          h(Icon, { name: 'brand', size: 26 }),
+          h('h2', null, '从第一章开始积累记忆'),
+          h('p', null, '这里会显示当前工作区的书籍。写下一章时，可以查人物、核对原句、生成简报。'),
+          h('b', null, mode?.on ? '本会话已开启记忆工具' : '先开启本会话的记忆工具'),
+          h('p', null, mode?.controlled ? '由故事总控管理。用 /cue on 开启，用 /cue off 关闭。' : '顶部开关仅影响当前会话。'),
+          h('b', null, '完稿后，告诉 AI'),
+          h('blockquote', null, '请用 memo_digest 预览本章记忆，等我核对书名、章节和卡片后再保存。'),
+          h('p', null, '保存后点右上角刷新。打开侧栏不会自动提交正文。'))
       } else if (tab === 'overview') {
         body = h(Overview, {
           snapshot,
           onPerson: openPerson,
-          onSearch: () => { setTab('memory'); setMemoryView('cards'); setTimeout(() => searchRef.current?.focus(), 30) },
+          onSearch: goSearch,
           onSource: () => { setTab('provenance'); setProvenanceView('source') },
           onProvenance: () => { setTab('provenance'); setProvenanceView('timeline') },
           onBrief: () => setSheet({ type: 'brief' }),
@@ -1336,8 +1453,10 @@ button.fade-marker:hover{color:var(--fade-text)}
         })
       } else if (tab === 'memory') {
         body = h(MemoryPane, {
-          snapshot, cards, total: totalCards, hasMore, onMore: loadMore, loadingMore: moreBusy,
-          people: snapshot.people ?? [],
+          snapshot, cards, total: totalCards, hasMore, onMore: loadMore, loadingMore: page?.busy, moreError: page?.error,
+          hardOnly, onClearHard: () => setHardOnly(false),
+          filtering: query.trim() !== debounced || filtered.phase === 'loading',
+          filterError: filtered.error, retry: filtered.reload, people: list?.people ?? [],
           query, onQuery: setQuery, searchRef, onSearchFocus: () => {},
           pinnedOnly, onPinned: setPinnedOnly, fadedOnly, onFaded: setFadedOnly,
           view: memoryView, onView: setMemoryView, onCard: (card) => setSheet({ type: 'card', card }),
@@ -1346,14 +1465,16 @@ button.fade-marker:hover{color:var(--fade-text)}
       } else {
         body = h(ProvenancePane, {
           view: provenanceView, onView: setProvenanceView,
-          timeline: timeline.data, timelineData: timeline, timelineFilter, onTimelineFilter: setTimelineFilter,
-          onTimelineEntry: (entry) => {
-            if (entry.chapter) {
-              setTab('memory'); setMemoryView('cards'); setChapterFilter(entry.chapter); setSheet(null)
-            }
+          timeline: timeline.data, timelineData: timeline, timelineFilter,
+          onTimelineFilter: value => { setTimelineFilter(value); setCursor(0) },
+          onTimelineEntry: showChapter, onPage: setCursor,
+          onReceipt: artifactId => {
+            setArtifactInput(artifactId)
+            setArtifactRequest({ book, artifactId, verify: false })
+            setProvenanceView('receipt')
           },
-          sourceIndex: sourceIndex.data, sourceChapter,
-          onSourceChapter: loadSource, onLoadSource: loadSource,
+          sourceIndex: sourceIndex.data, indexState: sourceIndex, sourceChapter,
+          onLoadSource: loadSource,
           sourceQuery, onSourceQuery: (value) => { setSourceQuery(value); setSourceRequest(null) },
           sourceResult: source.error ? { ok: false, message: source.error } : source.data,
           sourceBusy: source.phase === 'loading',
@@ -1363,73 +1484,87 @@ button.fade-marker:hover{color:var(--fade-text)}
         })
       }
 
-      const sheetBook = snapshot?.book ?? book
-      const sheetSheet = sheet
-        ? sheet.type === 'brief'
-          ? h(BriefSheet, {
-            remote, sessionId, book: sheetBook, chapter: snapshot?.chapter ?? 1,
-            people: snapshot?.people ?? [], onClose: () => setSheet(null),
+      const renderSheet = item => {
+        const common = { remote, sessionId, book, onClose: closeSheets }
+        const openCard = card => push({ type: 'card', card })
+        const cardProps = {
+          sourceChapters: snapshot.overview?.source?.list ?? [],
+          onLocate: card => openSource(card.chapter, card.quote || ''),
+          onEntity: openPerson, onClose: closeSheets,
+        }
+        switch (item.type) {
+          case 'brief': return h(BriefSheet, {
+            ...common, chapter: item.chapter ?? snapshot.chapter, people: snapshot.people ?? [],
+            policy: snapshot.briefPolicy ?? 'v1',
+            onSources: (ids, revision) => push({ type: 'sources', ids, revision }),
           })
-          : sheet.type === 'curve'
-            ? h(CurveSheet, {
-              remote, sessionId, book: sheetBook, chapter: snapshot?.chapter ?? 1, scheme,
-              onOpenChapter: (chapter) => {
-                setTab('memory'); setMemoryView('cards'); setChapterFilter(chapter); setSheet(null)
-              },
-              onOpenCard: (cardId, markerChapter) => {
-                const card = (snapshot?.cards ?? []).find((item) => item.id === cardId)
-                if (card) {
-                  setSheet({ type: 'card', card })
-                } else if (Number.isInteger(markerChapter)) {
-                  setTab('memory'); setMemoryView('cards'); setChapterFilter(markerChapter); setSheet(null)
-                } else {
-                  // Superseded markers may have no validTo/chapter and the card
-                  // can be outside the 60-card snapshot. Make the fallback
-                  // explicit instead of silently doing nothing.
-                  setTab('memory'); setMemoryView('cards'); setChapterFilter(null); setSheet(null)
-                }
-              },
-              onClose: () => setSheet(null),
-            })
-            : sheet.type === 'card'
-            ? h(CardSheet, {
-              card: sheet.card, chapter: snapshot?.chapter ?? sheet.card.chapter,
-              sourceChapters: snapshot?.overview?.source?.list ?? [],
-              onLocate: (card) => openSource(card.chapter, card.quote ?? ''),
-              onEntity: (name) => openPerson(name),
-              onClose: () => setSheet(null),
-            })
-            : sheet.type === 'character'
-              ? h(CharacterSheet, {
-                remote, sessionId, book: sheetBook, name: sheet.name, onClose: () => setSheet(null),
-              })
-              : sheet.type === 'source'
-                ? h(SourceSheet, {
-                  remote, sessionId, book: sheetBook, chapter: sheet.chapter, query: sheet.query ?? '',
-                  onClose: () => setSheet(null),
-                })
-                : sheet.type === 'companions'
-                  ? h(CompanionsSheet, { companions: snapshot?.companions, onClose: () => setSheet(null) })
-                  : sheet.type === 'books'
-                    ? h(Sheet, { title: '切换书', subtitle: '同一工作区', onClose: () => setSheet(null) },
-                      h('div', { className: 'fade-menu' }, (snapshot?.books ?? []).map((entry) => h('button', {
-                        key: entry.book, type: 'button', onClick: () => { switchBook(entry.book); setSheet(null) },
-                      }, h('div', null, entry.title || entry.book, h('small', null, `${entry.chapters} 章 · ${entry.cards} 张卡`))))))
-                    : null
-        : null
-
+          case 'curve': return h(CurveSheet, {
+            ...common, chapter: snapshot.chapter, scheme, onOpenChapter: showChapter,
+            onOpenCard: cardId => push({ type: 'lookup', cardId }),
+          })
+          case 'card': return h(CardSheet, { ...cardProps, card: item.card })
+          case 'lookup':
+          case 'sources': return h(RelatedCards, {
+            ...common, item, cardProps, onCard: openCard, revision: item.revision ?? snapshot.revision,
+          })
+          case 'character': return h(CharacterSheet, { ...common, name: item.name, onCard: openCard })
+          case 'source': return h(SourceSheet, { ...common, chapter: item.chapter, query: item.query })
+          case 'companions': return h(CompanionsSheet, { companions: snapshot.companions, onClose: closeSheets })
+          case 'warnings': return h(Sheet, { title: '记忆提示', onClose: closeSheets },
+            snapshot.warnings.map((text, i) => h('div', { key: i, className: 'fade-card' }, text)))
+          case 'thread': return h(Sheet, { title: '待处理线索', subtitle: '按来源章核对，最多展示 20 条', onClose: closeSheets },
+            (item.action.items ?? [item.action]).map(thread => h('section', { key: thread.id ?? thread.threadId, className: 'fade-card' },
+              h('div', { className: 'fade-sub' }, `第 ${thread.chapter} 章埋下`, thread.dueChapter ? ` · 约定第 ${thread.dueChapter} 章前处理` : ''),
+              h('p', null, thread.text),
+              h(Btn, { onClick: () => showChapter(thread.chapter) }, '查看章节卡'))))
+          case 'help': return h(Sheet, { title: item.action.label, subtitle: `第 ${item.action.chapter} 章`, onClose: closeSheets },
+            h('div', { className: 'fade-card' },
+              h('b', null, `《${snapshot.title || book}》第 ${item.action.chapter} 章`),
+              h('p', null, item.action.kind === 'source'
+                ? '先核对当前章稿与记忆版本，再让 AI 用 memo_ingest 补存原文。补存不会重新提取记忆。'
+                : '请让 AI 用 memo_digest 预览该章，确认书名、章节和事件卡后再保存。'),
+              h('div', { className: 'fade-sub' }, '本面板只读。保存完成后请刷新查看。')))
+          default: return null
+        }
+      }
+      const layers = ready && sheet ? [...history, sheet] : []
+      const warnings = snapshot?.warnings ?? []
       return h('div', {
-        className: 'fade-root', ref: rootRef, 'data-scheme': scheme,
+        className: 'fade-root', ref: rootRef, onKeyDown: onShortcut, 'data-scheme': scheme,
       },
       h(Styles),
-      header,
-      h('div', { className: 'fade-body' }, body),
-      h('div', { className: 'fade-foot' },
-        h('span', null, snapshot?.revision != null
-          ? `记忆 v${snapshot.revision} · 快照 ${clock(snapshot.generatedAt)}`
-          : (snapshot?.generatedAt ? `快照 ${clock(snapshot.generatedAt)}` : '未加载')),
-        h('span', null, `${(snapshot?.warnings ?? []).length} 条提示 · 只读`)),
-      sheetSheet)
+      h('div', { className: 'fade-content', inert: layers.length > 0 },
+        header,
+        h('div', { className: 'fade-body', ref: bodyRef }, body),
+        h('div', { className: 'fade-foot' },
+          h('span', { role: 'status' }, snapshot?.revision != null
+            ? `记忆 v${snapshot.revision} · 快照 ${clock(snapshot.generatedAt)}`
+            : panel.phase === 'loading' ? '读取中…' : snapshot ? '暂无记忆' : '未加载'),
+          warnings.length ? h('button', { className: 'fade-link', type: 'button', onClick: () => setSheet({ type: 'warnings' }) }, `${warnings.length} 条提示`) : null,
+          h('span', null, '只读'))),
+      layers.map((item, index) => {
+        const active = index === history.length
+        return h('div', { key: index, hidden: !active },
+          h(SheetNav.Provider, { value: { active, back: index ? back : null } }, renderSheet(item)))
+      }))
+    }
+
+    function RelatedCards({ remote, sessionId, book, item, revision, cardProps, onCard, onClose }) {
+      const call = React.useCallback(async () => {
+        const options = item.cardId ? { cardId: item.cardId } : { cardIds: item.ids }
+        const result = unwrap(await remote.panel(sessionId, { book, ...options }))
+        if (result.revision !== revision) throw new Error('记忆已变化，请关闭详情并刷新。')
+        const requested = new Set(item.ids ?? [item.cardId])
+        return result.cards.filter(card => requested.has(card.id))
+      }, [remote, sessionId, book, item, revision])
+      const result = useRemoteCall(call)
+      const cards = result.data ?? []
+      if (item.cardId && cards[0]?.id === item.cardId) return h(CardSheet, { ...cardProps, card: cards[0] })
+      return h(Sheet, { title: item.cardId ? '记忆卡' : '简报引用的记忆卡', onClose },
+        result.error ? h(ErrorBox, { error: result.error, onRetry: result.reload })
+          : !result.data ? h(Loading, { label: '读取记忆卡…' })
+          : !cards.length || item.cardId ? h(Empty, { title: '当前记忆中没有这张卡' }, '卡片可能已被改稿替换、归档或遗忘。')
+          : cards.map(card => h(CardItem, { key: card.id, card, onOpen: onCard })))
     }
 
     /* ════════════════════════════════════════════════════════════════════════
@@ -1446,8 +1581,9 @@ button.fade-marker:hover{color:var(--fade-text)}
         area.style.cssText = 'position:fixed;left:-9999px;top:0'
         document.body.appendChild(area)
         area.select()
-        document.execCommand('copy')
-        area.remove()
+        let copied
+        try { copied = document.execCommand('copy') } finally { area.remove() }
+        if (!copied) throw new Error('复制失败')
         return Promise.resolve()
       } catch {
         return Promise.reject(new Error('复制失败'))
@@ -1485,15 +1621,30 @@ button.fade-marker:hover{color:var(--fade-text)}
       return sections.map((section) => ({ title: section.title, body: section.body.join('\n') }))
     }
 
-    function BriefSheet({ remote, sessionId, book, chapter, people, onClose }) {
+    function briefWarning(blocker) {
+      switch (blocker.code) {
+        case 'state-stale': return '人物或世界状态已过期，先核对最近一次改稿。'
+        case 'canon-truncated': return `设定只列入 ${blocker.shown}/${blocker.total} 条，请核对账本。`
+        case 'obligations-truncated': return `承诺与义务只列入 ${blocker.shown}/${blocker.total} 条，请核对账本。`
+        case 'related-l0-over-12': return `关联硬契约有 ${blocker.count} 张，超过展示上限。请先按人物回查。`
+        case 'protected-over-budget': return '关键设定和硬契约篇幅过长，建议切换交接模式。'
+        case 'rules-incomplete': return '写作约束未能完整列入，请增加预算或单独核对。'
+        case 'budget-below-required': return `当前为缩略预览，请将预算恢复到 ${blocker.required} 字再核对。`
+        case 'over-budget': return `简报超过预算 ${blocker.chars - blocker.budget} 字，请核对不可裁剪项。`
+        default: return `请核对简报提示（${blocker.code}）`
+      }
+    }
+
+    function BriefSheet({ remote, sessionId, book, chapter, people, policy, onSources, onClose }) {
       const [target, setTarget] = React.useState(Math.max(1, Number(chapter) || 1))
       const [mode, setMode] = React.useState('chapter')
+      const [version, setVersion] = React.useState(policy)
       const [budget, setBudget] = React.useState(1400)
       const [cast, setCast] = React.useState([])
       const [location, setLocation] = React.useState('')
       const [propsText, setPropsText] = React.useState('')
       const [state, setState] = React.useState({ phase: 'loading', data: null, error: null })
-      const [openIds, setOpenIds] = React.useState(() => new Set(['hard', 'threads']))
+      const [openIds, setOpenIds] = React.useState(() => new Set(['hard', 'threads', 'state']))
       const [notice, setNotice] = React.useState('')
       const requestSeq = React.useRef(0)
 
@@ -1509,7 +1660,7 @@ button.fade-marker:hover{color:var(--fade-text)}
         setState({ phase: 'loading', data: null, error: null })
         try {
           const options = {
-            book, chapter: target, mode, budget,
+            book, chapter: target, mode, budget, briefVersion: version,
             scene: {
               entities: cast,
               location: location.trim(),
@@ -1524,7 +1675,7 @@ button.fade-marker:hover{color:var(--fade-text)}
           setState({ phase: 'error', data: null, error: String(error?.message ?? error) })
         }
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      }, [remote, sessionId, book, target, mode, budget, castKey, location, propsText])
+      }, [remote, sessionId, book, target, mode, budget, version, castKey, location, propsText])
 
       React.useEffect(() => {
         setState({ phase: 'loading', data: null, error: null })
@@ -1536,17 +1687,14 @@ button.fade-marker:hover{color:var(--fade-text)}
       }, [load])
 
       const data = state.data
-      const limit = mode === 'handoff' ? 2600 : 1800
+      const standard = mode === 'handoff' ? 2200 : 1400
+      const limit = version === 'v2' ? standard : standard + 400
       const sections = parseBriefSections(data?.markdown)
       const byTitle = new Map(sections.map((section) => [section.title, section]))
       const breakdown = (data?.breakdown ?? []).filter((section) => section.included)
       const budgetValue = Math.min(budget, limit)
       const setPreset = (value) => {
-        if (value === 2200) {
-          setMode('handoff')
-          setBudget(2200)
-          return
-        }
+        if (value === 2200) setMode('handoff')
         setBudget(value)
       }
       const toggleCast = (name) => {
@@ -1571,26 +1719,34 @@ button.fade-marker:hover{color:var(--fade-text)}
       }
 
       return h(Sheet, {
-        title: '本章简报',
-        subtitle: `第 ${target} 章 · 只读预览`,
+        title: '写前简报',
+        subtitle: `第 ${target} 章 · ${version} 只读预览`,
         onClose,
         footer: h(React.Fragment, null,
           h('div', { className: 'fade-sheet-note' },
-            '只生成上下文，不写入记忆。',
+            data?.ready === false ? '存在待核对项，仅供预览。' : '预览不会改动记忆。',
             notice ? h('div', { style: { color: 'var(--fade-ok)', marginTop: 2 } }, notice) : null),
           h(Btn, { disabled: !data?.markdown, onClick: () => downloadText(`第${target}章-褪色简报.md`, data?.markdown ?? '') }, '导出 .md'),
           h(Btn, { primary: true, onClick: copy, disabled: !data?.markdown }, '复制简报')),
       },
-      h('div', { className: 'fade-field' },
+      h('div', { className: 'fade-field fade-target' },
         h('span', { className: 'fade-flabel' }, '目标章'),
         h('div', { className: 'fade-stepper' },
           h('button', { type: 'button', onClick: () => setTarget((value) => Math.max(1, value - 1)), 'aria-label': '上一章' }, '−'),
           h('b', null, `第 ${target} 章`),
           h('button', { type: 'button', onClick: () => setTarget((value) => Math.min(9999, value + 1)), 'aria-label': '下一章' }, '＋')),
-        h('span', { className: 'fade-flabel', style: { width: 'auto', marginLeft: 'auto' } }, '模式'),
-        h('div', { className: 'fade-preset', style: { flex: '0 0 92px' } },
-          h('button', { type: 'button', 'data-a': mode === 'chapter' ? '1' : '0', onClick: () => { setMode('chapter'); setBudget((value) => Math.min(value, 1800)) } }, '本章'),
-          h('button', { type: 'button', 'data-a': mode === 'handoff' ? '1' : '0', onClick: () => setMode('handoff') }, '交接'))),
+        h('span', { className: 'fade-flabel' }, '模式'),
+        h('div', { className: 'fade-preset' },
+          h('button', { type: 'button', 'data-a': mode === 'chapter' ? '1' : '0', onClick: () => { setMode('chapter'); setBudget(1400) } }, '本章'),
+          h('button', { type: 'button', 'data-a': mode === 'handoff' ? '1' : '0', onClick: () => { setMode('handoff'); setBudget(2200) } }, '交接'))),
+      h('div', { className: 'fade-field' },
+        h('span', { className: 'fade-flabel' }, '版本'),
+        h('div', { className: 'fade-preset' },
+          [['v2', '写前核对 v2'], ['v1', '自由预算 v1']].map(([key, label]) => h('button', {
+            key, type: 'button', 'data-a': version === key ? '1' : '0', 'aria-pressed': version === key,
+            title: policy === key ? '本书默认版本' : '仅切换本次预览',
+            onClick: () => { setVersion(key); setBudget(standard) },
+          }, label)))),
       h('div', { className: 'fade-field' },
         h('span', { className: 'fade-flabel' }, '预算'),
         h('div', { className: 'fade-preset' },
@@ -1607,9 +1763,6 @@ button.fade-marker:hover{color:var(--fade-text)}
             'aria-label': '简报预算',
           })),
         h('span', { className: 'fade-range-num' }, `${budgetValue} 字`)),
-      budget > limit
-        ? h('div', { className: 'fade-sub' }, `普通模式上限 ${limit} 字；想要 ${budget} 字请切「交接」模式。`)
-        : null,
       h('div', { className: 'fade-field', style: { alignItems: 'flex-start' } },
         h('span', { className: 'fade-flabel', style: { marginTop: 4 } }, '在场'),
         h('div', { className: 'fade-cast' },
@@ -1621,13 +1774,13 @@ button.fade-marker:hover{color:var(--fade-text)}
       h('div', { className: 'fade-field' },
         h('span', { className: 'fade-flabel' }, '地点'),
         h('input', {
-          className: 'fade-input', value: location, placeholder: '冰火两仪眼废墟',
+          className: 'fade-input', 'aria-label': '地点', value: location, placeholder: '例如临江客栈',
           onChange: (event) => setLocation(event.target.value),
         })),
       h('div', { className: 'fade-field' },
         h('span', { className: 'fade-flabel' }, '道具'),
         h('input', {
-          className: 'fade-input', value: propsText, placeholder: '钥匙、铁护腕（用顿号分隔）',
+          className: 'fade-input', 'aria-label': '道具', value: propsText, placeholder: '钥匙、铁护腕（用顿号分隔）',
           onChange: (event) => setPropsText(event.target.value),
         })),
       state.phase === 'error' ? h(ErrorBox, { error: state.error, onRetry: load }) : null,
@@ -1638,21 +1791,28 @@ button.fade-marker:hover{color:var(--fade-text)}
             h('span', null,
               h('b', null, `${breakdown.length} 段`), ` · ${fmt(data.chars)} 字 · 预算 ${fmt(data.budget)}`,
               data.budgetLimit && data.budgetLimit !== data.budget ? `（上限 ${data.budgetLimit}）` : ''),
-            h('span', { className: 'ok' },
-              data.sources?.l0Omitted ? `L0 ${data.sources.l0Included}/${data.sources.l0Total}` : `L0 ${data.sources?.l0Total ?? 0} 张全部进入`)),
-          data.overBudget
+            data.sources?.l0Total ? h('span', { className: data.sources.l0Omitted ? '' : 'ok' },
+              `硬契约已列入 ${data.sources.l0Included}/${data.sources.l0Total} 张`) : null),
+          data.ready === false
+            ? h('div', { className: 'fade-card', role: 'status' },
+              h('b', { style: { color: 'var(--fade-warn)' } }, '续写前请核对'),
+              data.blockers.map(item => h('div', { className: 'fade-sub', key: item.code }, briefWarning(item))))
+            : data.ready === true ? h('div', { className: 'fade-sub' }, '简报检查通过。请按需核对原句。') : null,
+          data.overBudget && data.ready == null
             ? h('div', { className: 'fade-stale' }, h(Icon, { name: 'alert', size: 13 }), h('span', null, `超出预算 ${fmt(data.chars - data.budget)} 字；硬契约段不会被裁，只能裁后面的段。`))
             : null,
           data.sources?.partial
             ? h('div', { className: 'fade-sub' }, '有段落被裁剪；来源只统计实际进入正文的卡。')
             : null,
+          data.sources?.cardIds?.length
+            ? h(Btn, { onClick: () => onSources(data.sources.cardIds, data.revision) }, `核对简报引用的 ${data.sources.cardIds.length} 张卡`) : null,
           breakdown.map((section) => {
             const body = byTitle.get(section.title)
             const open = openIds.has(section.id)
             return h('div', { key: section.id, className: 'fade-srow' },
               h('button', {
                 type: 'button', style: { border: 0, background: 'transparent', padding: 0, width: '100%', cursor: 'pointer', color: 'inherit' },
-                onClick: () => toggleSection(section.id),
+                'aria-expanded': open, onClick: () => toggleSection(section.id),
               },
               h('div', { className: 'fade-srow-h' },
                 h('b', null, section.title),
@@ -1666,12 +1826,12 @@ button.fade-marker:hover{color:var(--fade-text)}
           }),
           data.sources
             ? h('div', { className: 'fade-sub', style: { marginTop: 2 } },
-              `来源 L0 ${data.sources.l0Included ?? 0} · L1 ${data.sources.cardIds?.length ?? 0} · 章节 ${(data.sources.chapters ?? []).length}`)
+              `涉及 ${data.sources.chapters?.length ?? 0} 章 · ${data.sources.threadIds?.length ?? 0} 条线索`)
             : null)
         : null)
     }
 
-    function CardSheet({ card, chapter, sourceChapters, onLocate, onEntity, onClose }) {
+    function CardSheet({ card, sourceChapters, onLocate, onEntity, onClose }) {
       const cached = Array.isArray(sourceChapters) && sourceChapters.includes(card.chapter)
       return h(Sheet, {
         title: '记忆卡',
@@ -1679,7 +1839,7 @@ button.fade-marker:hover{color:var(--fade-text)}
         onClose,
         footer: h(React.Fragment, null,
           h('div', { className: 'fade-sheet-note' }, '面板只读；钉住/遗忘请让 agent 调 memo_pin / memo_forget。'),
-          h(Btn, { primary: true, onClick: () => onLocate(card) }, cached ? '回查原句' : '按需取原文')),
+          h(Btn, { primary: true, onClick: () => onLocate(card) }, card.quote ? '回查原句' : '查看章首')),
       },
       h('div', { style: { display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' } },
         h(Tag, { tone: card.permission === 'precise' ? 'ok' : card.permission === 'recall' ? 'warn' : '' }, card.permissionLabel),
@@ -1700,7 +1860,7 @@ button.fade-marker:hover{color:var(--fade-text)}
         card.placeName ? h('dd', null, card.placeName) : null,
         card.pinnedReason ? h('dt', null, '钉住原因') : null,
         card.pinnedReason ? h('dd', null, card.pinnedReason) : null),
-      h('div', { className: 'fade-sub' }, cached ? '这一章原文已存；定位时会校验 sha。' : '这一章还没有原文缓存；先 memo_ingest（只存不用）。'))
+      h('div', { className: 'fade-sub' }, cached ? '这一章原文已存；定位时会校验 sha。' : '当前列表中没有这章原文。可尝试读取，缺失时用 memo_ingest 补存。'))
     }
 
     function CurveChart({ data, mode = 'A', scheme = 'dark', onSelect = null }) {
@@ -1712,7 +1872,7 @@ button.fade-marker:hover{color:var(--fade-text)}
       const W = 360
       const H = 210
       const ML = 30
-      const MR = 12
+      const MR = 22
       const MT = 14
       const MB = 24
       const plotW = W - ML - MR
@@ -1768,6 +1928,7 @@ button.fade-marker:hover{color:var(--fade-text)}
         }))
       }
       parts.push(h('line', {
+        key: 'current-chapter',
         x1: x(data?.meta?.chapter ?? to), y1: MT, x2: x(data?.meta?.chapter ?? to), y2: MT + plotH,
         stroke: 'var(--fade-text)', strokeOpacity: .24, strokeDasharray: '2 4',
       }))
@@ -1791,7 +1952,6 @@ button.fade-marker:hover{color:var(--fade-text)}
             strokeDasharray: line.dash || undefined, strokeLinecap: 'round', strokeLinejoin: 'round',
           }))
         }
-        const last = line.points.at(-1)
         if (line.points.length === 1) {
           const only = line.points[0]
           const value = mode === 'R' ? only.R : only.A
@@ -1799,13 +1959,6 @@ button.fade-marker:hover{color:var(--fade-text)}
             key: `single${line.id}`, cx: x(only.chapter), cy: y(value), r: 3.2,
             fill: stroke, stroke: 'var(--fade-bg)', strokeWidth: 1.2,
           }))
-        }
-        if (last) {
-          const labelValue = mode === 'R' ? last.R : last.A
-          parts.push(h('text', {
-            key: `label${line.id}`, x: x(last.chapter) + 3, y: y(labelValue) + 2, fill: stroke,
-            fontSize: 7.5, fontFamily: 'var(--fade-mono)',
-          }, line.label ?? line.layer ?? ''))
         }
       }
       const active = allPoints.some((entry) => entry.key === activeKey)
@@ -1975,10 +2128,10 @@ button.fade-marker:hover{color:var(--fade-text)}
                 (data.warnings ?? []).map((warning) => h('div', { key: warning.code, className: 'fade-marker' },
                   h('b', null, '提示'), h('span', null, warning.code), h('span', { className: 'tag' }, warning.severity ?? 'info')))),
               h('div', { className: 'fade-curve-note', style: { marginTop: 10 } },
-                '只读曲线：不写卡片、不强化、不归档。what-if 与写库维护留在 0.8.2。')))
+                '曲线为当前记忆的推算结果。点选数据查看对应章节。')))
     }
 
-    function CharacterSheet({ remote, sessionId, book, name, onClose }) {
+    function CharacterSheet({ remote, sessionId, book, name, onCard, onClose }) {
       const detail = useCharacter(remote, sessionId, book, name, true)
       const data = detail.data
       return h(Sheet, {
@@ -2006,16 +2159,7 @@ button.fade-marker:hover{color:var(--fade-text)}
               h('span', null, data.coverage?.note ?? '当前记忆对这个人物的覆盖不完整。'))),
           h('div', { className: 'fade-sec' }, h('h3', null, '按章记忆'), h('span', null, `${(data.cards ?? []).length} 张`)),
           (data.cards ?? []).length
-            ? (data.cards ?? []).map((card) => h('div', { key: card.id, className: 'fade-mcard', style: { cursor: 'default' } },
-              h('div', { className: 'fade-mcard-h' },
-                h('span', null, `第 ${card.chapter} 章`),
-                h('span', { className: 'fade-layer', 'data-l0': card.layer === 'L0' ? '1' : '0' }, card.layer),
-                card.pinned ? h('span', { className: 'fade-pin' }, h(Icon, { name: 'pin', size: 10 })) : null),
-              h('div', { className: 'fade-mcard-t' }, card.topic),
-              card.gist ? h('div', { className: 'fade-mcard-s' }, card.gist) : null,
-              h('div', { className: 'fade-mcard-f' },
-                h('span', { className: 'fade-mini' }, card.permissionLabel),
-                card.quote ? h('span', { className: 'fade-mini' }, `锚句「${card.quote}」`) : null)))
+            ? [...data.cards].reverse().map(card => h(CardItem, { key: card.id, card, onOpen: onCard }))
             : h(Empty, { title: '当前记忆中没有相关卡' }, '这不等于没出场；可以继续写，或补 digest。'))
         : null)
     }
@@ -2099,30 +2243,29 @@ button.fade-marker:hover{color:var(--fade-text)}
     /* ════════════════════════════════════════════════════════════════════════
      * 10. Plugin registration
      * ════════════════════════════════════════════════════════════════════════ */
-    function FadeOpenButton(props) {
-      return h('button', {
-        type: 'button',
-        title: '长篇记忆：总览 / 记忆 / 溯源 / 简报',
-        onClick: props.open,
-        style: {
-          appearance: 'none',
-          border: '1px solid var(--fade-line, rgba(127,127,127,.24))',
-          background: 'transparent',
-          color: 'var(--fade-muted, inherit)',
-          borderRadius: 7,
-          padding: '3px 9px',
-          fontSize: 11.5,
-          lineHeight: '18px',
-          cursor: 'pointer',
-          fontFamily: 'inherit',
-          marginRight: 6,
-        },
-      }, '长篇记忆')
+    function FadeOpenButton({ open }) {
+      const [failed, setFailed] = React.useState(false)
+      const launch = async () => {
+        setFailed(false)
+        try { await open() } catch { setFailed(true) }
+      }
+      return h(React.Fragment, null,
+        h('style', null, `
+.novel-fade-launch{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;height:30px;white-space:nowrap;padding:0 9px;margin-right:4px;line-height:1.3;font-family:inherit;font-size:12px;font-weight:500;border-radius:8px;border:1px solid color-mix(in srgb,currentColor 16%,transparent);background:transparent;color:inherit;cursor:pointer;-webkit-app-region:no-drag}
+.novel-fade-launch svg{color:light-dark(#286fb7,#8cbff6)}
+.novel-fade-launch:hover,.novel-fade-launch:focus-visible{background:rgba(87,146,214,.13);border-color:#699bcb}
+.novel-fade-launch:focus-visible{outline:2px solid #689adc;outline-offset:2px}
+.novel-fade-launch:active{background:rgba(87,146,214,.23)}`),
+        h('button', {
+          type: 'button', className: 'novel-fade-launch', onClick: launch,
+          title: failed ? '右栏打开失败，请重试或从右栏选择长篇记忆' : '打开长篇记忆侧栏，查看简报、人物与原文',
+        }, h(Icon, { name: 'brand', size: 16 }), failed ? '重试打开' : '长篇记忆'))
     }
 
     const TAB_ID = 'dsh-novel-fade'
     const TAB_KIND = 'novel-fade'
     const TAB_TITLE = '长篇记忆'
+    const SheetNav = React.createContext(null)
 
     return {
       inject: ['slots', 'remote'],
@@ -2162,7 +2305,7 @@ button.fade-marker:hover{color:var(--fade-text)}
               id: TAB_ID,
               order: 10,
               title: () => TAB_TITLE,
-              description: () => '总览 / 记忆 / 溯源；记忆检索、变更记录、原文与本章简报',
+              description: () => '查人物与伏笔，核对原句，生成写前简报',
             }],
           }), 'novel-fade: tab type')
 
@@ -2177,9 +2320,7 @@ button.fade-marker:hover{color:var(--fade-text)}
               id: 'dsh-novel-fade-open',
               order: 35,
               inject: () => ({
-                open: () => {
-                  try { right.openTab(TAB_KIND) } catch (error) { console.error('[novel-fade] openTab 失败', error) }
-                },
+                open: () => right.openTab(TAB_KIND),
               }),
             },
             FadeOpenButton,

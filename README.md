@@ -4,9 +4,11 @@
 [![license](https://img.shields.io/npm/l/dsh-novel-fade.svg)](https://github.com/DrizzleGig/dsh-novel-fade/blob/main/LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/DrizzleGig/dsh-novel-fade.svg?style=social)](https://github.com/DrizzleGig/dsh-novel-fade/stargazers)
 
-## 本版本（v0.8.6，2026-12-20）
+## 本版本（v0.8.7，2026-12-26）
 
-侧栏刷新会重新读取选中的原文和收据。故事总控接管时，面板显示当前会话的实际开关状态。原文章数与记忆沉淀章数分开统计。详见 [0.8.6 变更记录](https://github.com/DrizzleGig/dsh-novel-fade/blob/v0.8.6/CHANGELOG.md)。
+写第 22 章时回查第 3 章的伏笔，写前简报仍然对准第 22 章。点开简报引用的记忆卡，可以逐句核对原文，再返回简报继续调整。新书默认使用 v2 写前核对，旧书保留原有策略。无需迁移记忆库。
+
+[查看侧栏实测截图](https://github.com/DrizzleGig/dsh-novel-fade/tree/v0.8.7/docs/evidence/2026-12-23-fade) · [0.8.7 变更记录](https://github.com/DrizzleGig/dsh-novel-fade/blob/v0.8.7/CHANGELOG.md)
 
 ### v0.8.5 升级说明
 
@@ -94,7 +96,7 @@ dsh plugin --profile web add github:DrizzleGig/dsh-novel-fade
 /memo on
 ```
 
-开启后十个工具才进入模型工具表；关掉用 `/memo off`，它不再读也不再写你的记忆。
+独立模式下，开启后十个工具才进入模型工具表。用 `/memo off` 关闭当前会话的模型工具。你仍然可以主动打开只读侧栏。故事总控接管时使用 `/cue on` 和 `/cue off`。
 
 ### 3. 写第一章之前
 
@@ -118,15 +120,15 @@ memo_digest(dir, book, chapter, path="正文/第12章.md", cards=[...], sheet={.
 
 ### 5. 看右侧栏
 
-会话头点「长篇记忆」，右栏是三个一级入口：总览 / 记忆 / 溯源；简报、卡片详情、人物、原文和协作状态用 sheet 打开：
+点会话顶部的书本图标「长篇记忆」打开右栏。标题旁的开关控制当前会话的记忆工具。第一次使用时，先为书籍保存一章记忆，再刷新侧栏。
 
 | 入口 | 看什么 |
 |---|---|
-| 总览 | 记忆健康、记忆预算、快速开始、最近人物、五插件协作状态条；「本章简报」在顶部常驻 |
-| 记忆 | 搜人物 / 事件 / 地点；卡片 / 人物两个分段；「已钉住」「已褪」筛选；卡详情可回查原句并高亮 |
-| 溯源 | 时间线（沉淀 / 重做 / 遗忘 / 恢复 / 钉住）+ 原文索引 / 片段 + 按 artifactId 回查产物；原文改过标 stale |
+| 总览 | 写前检查、逾期线索、最近人物、记忆衰退曲线、开销估算、协作状态 |
+| 记忆 | 搜人物、别名、事件和地点，筛选「已钉住」「已褪」。从人物进入卡片，有逐字锚句时可回查并高亮原句 |
+| 溯源 | 在时间线查变更，按章定位原文，按收据 ID 回查或校验原文版本 |
 
-> 简报工作台、卡片详情、人物记忆、原文和协作状态都是 sheet，不再挤成平级 tab。
+打开「写前简报」可调整目标章、模式、人物、地点和道具。v2 会提示预算不足、约束缺失等问题。需要旧版预算时可以切换到 v1，只影响本次预览。焦点在侧栏内且未输入文字时，按 `/` 搜记忆、按 `B` 打开简报。详情中按 `Esc` 返回上一级。
 
 ## 0.7.0 的三个新能力
 
@@ -170,12 +172,9 @@ memo_digest(dir, book, chapter, path="正文/第12章.md", cards=[...], sheet={.
 | `memo_check` | 只读诊断：`health` / `consistency`（14 条规则）/ `forgetting`（沉没与归档候选）；不写库 |
 | `memo_consolidate` | `kind=archive`：`preview` 出候选与 proposalHash，`apply`（`archive` 别名）对象先落盘再提交 memory，`restore`/`rollback` 恢复；`kind=summary`：固定弧/卷摘要 `preview`/`apply`/`rollback`；不自动删正文 |
 
-## 侧栏四段
+## 核对写前简报
 
-- **总览**：左上是记忆预算（原文 token → 记忆 token、少读百分比、累计少读），右上三个迷你统计（人物 / 事件 / 已褪）；下面是**本章体检**、最新人物、时间轴事件、原文贮存状态和「生成本章简报」；头部显示记忆版本 `vN`。
-- **卡片**：搜索 + 事件 / 章节 / 人物 / 地点 / 已褪筛选；点卡原地出详情（三维、因→果、锚句、回查原句），点章节行出**章节档案**（场景 / 关键动作 / 关键句 / 结尾 / 未闭合线索）；回查原句会定位并高亮，原文改过会标 stale。
-- **曲线**：v4 R/A 只读曲线，L0–L3 分层、沉没线 `A<0.15`、有效期/保护 marker、3MiB 软线/4MiB 硬线；cards / people / chapters、50/100/全部与层级筛选；不是逐章历史实测。
-- **原文**：只列索引和每章"有几条卡已褪"；面板体检会读当前章缓存做锚句校验，但不把正文返回给模型；搜索或点章才取片段，并显示偏移与 sha 校验状态。
+希望工具和侧栏使用同一版简报时，请核对书名、目标章、场景、模式与预算。为兼容旧调用，只传 `budget` 而未指定版本的 `memo_brief` 会使用 v1。要让 v2 使用自定义预算，请明确传 `briefVersion: "v2"`。缩小预算后，如果返回 `ready: false`，请先核对 `blockers` 中的原因。
 
 ## 原文库：只存不用
 
@@ -210,15 +209,15 @@ memo_digest(dir, book, chapter, path="正文/第12章.md", cards=[...], sheet={.
 | 插件列表名 | 褪色 |
 | 面板名 | 长篇记忆 |
 | 包名 | `dsh-novel-fade` |
-| 版本 | v0.8.6 |
+| 版本 | v0.8.7 |
 | 运行环境 | Node.js ≥ 20 |
 | 外部依赖 | 零依赖（右栏只用 DSH 官方 `sidebarRight*`，不依赖第三方侧栏插件） |
 | 工具 | 十个 `memo_*` |
-| 右栏 RPC | `panel` / `curve` / `chapter` / `sourceIndex` / `sourceSlice` / `brief` / `status` / `setMode`（全部按 `sessionId` 寻址；`sourceSlice` 返回 offset/sha/stale） |
+| 右栏 RPC | `panel` / `curve` / `chapter` / `sourceIndex` / `sourceSlice` / `brief` / `timeline` / `character` / `artifact` / `status` / `setMode`（全部按 `sessionId` 寻址） |
 | 数据目录 | `<工作区>/.dsh-novel-fade/<book>/`（书库索引在 `<DSH_HOME>/dsh-novel-fade/library.json`） |
 | 记忆分层 | L0 硬契约 / L1 事件 / L2 近期上下文 / L3 归档 |
 | 衰减 | `accessibility` 随章衰减；0.55 是 precise 的分界；L0 不衰减 |
-| 测试 | 完整工作区 `npm test` 308/308。独立仓库缺少相邻 kit 时，跳过 5 项跨仓兼容测试 |
+| 测试 | 完整工作区 `npm test` 314/314。独立仓库缺少相邻 kit 时，跳过 5 项跨仓兼容测试 |
 | 默认状态 | 关闭（`/memo on` 启用） |
 | 许可 | MIT |
 
@@ -234,7 +233,7 @@ memo_digest(dir, book, chapter, path="正文/第12章.md", cards=[...], sheet={.
 
 ### Q1：为什么默认关闭？
 
-`/memo on` 之后它才会读你的工作区、写记忆文件。不写长篇的时候，它不该占用任何工具位和上下文。
+默认关闭可避免让记忆工具占用模型的工具位和上下文。打开侧栏会读取当前工作区的记忆供你核对，浏览不会写入记忆库。
 
 ### Q2：它和 beat / fanfic 会冲突吗？
 
@@ -274,7 +273,7 @@ memo_digest(dir, book, chapter, path="正文/第12章.md", cards=[...], sheet={.
 
 ## 共同作者
 
-**v0.6.0 共同作者 [@MiyueWinter](https://github.com/MiyueWinter)** —— 文案、测试、设计与开发。
+[@MiyueWinter](https://github.com/MiyueWinter)
 
 ## 喜欢它？
 
@@ -283,7 +282,3 @@ memo_digest(dir, book, chapter, path="正文/第12章.md", cards=[...], sheet={.
 ## 许可证
 
 MIT License，见 [LICENSE](LICENSE)。
-
----
-
-近章重点记，旧事逐步淡。

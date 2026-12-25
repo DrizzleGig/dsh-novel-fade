@@ -13,7 +13,8 @@ test('client contract: overview renders the health card and the revision chip', 
 
 test('client contract: health actions can navigate to cards with a chapter filter', () => {
   assert.match(source, /const healthAction = \(action\) =>/)
-  assert.match(source, /setChapterFilter\(action\.chapter\)/)
+  assert.match(source, /showChapter\(action\.chapter\)/)
+  assert.match(source, /setChapterFilter\(chapter\)/)
   assert.match(source, /setSheet\(\{ type: 'card', card \}\)/)
 })
 

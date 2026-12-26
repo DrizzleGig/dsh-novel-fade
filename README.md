@@ -4,7 +4,23 @@
 [![license](https://img.shields.io/npm/l/dsh-novel-fade.svg)](https://github.com/DrizzleGig/dsh-novel-fade/blob/main/LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/DrizzleGig/dsh-novel-fade.svg?style=social)](https://github.com/DrizzleGig/dsh-novel-fade/stargazers)
 
-## 改稿影响检查（v0.9.0，2026-12-26）
+## 改稿核对进度（v0.9.1，2026-12-26）
+
+在「改稿影响」中逐条操作，切换「处理状态」查看已标记的条目。默认显示待处理项，进度只统计当前改稿章、对照版本与检索范围。
+
+| 操作 | 适用情况 | 计入已处理 |
+| --- | --- | --- |
+| 确认无影响 | 作者核对后决定保留，例如角色刻意说谎 | 是 |
+| 稍后处理 | 需要先核对别章或和其他线索一起处理 | 否 |
+| 已修正 | 作者已自行修正，标记本条完成 | 是 |
+
+刚标错可在底部点「撤销」。关闭重开后，仍可在对应状态里改选或「移回待处理」。这些操作不改正文、记忆卡、伏笔本身或写前简报。标为「已修正」也不会替你改稿、重新沉淀或恢复失效引用。
+
+标记保存在每本书的 `impact-reviews.json`。仅查看不会创建进度文件。改稿章、对照版本或相关后文章节换版后，同一位置再次命中需重新核对。新增无关章节不清空已有进度。手查关键词、展开高频短语后标记的结果，在同一检索范围内复查。
+
+[操作实测与截图](https://github.com/DrizzleGig/dsh-novel-fade/blob/v0.9.1/docs/evidence/2026-12-26-改稿核对进度.md)
+
+## 改稿影响检查（v0.9.0 起）
 
 第 3 章把交接地点从东门改到南桥，第 6 章的掌柜还在东门等人。重新沉淀第 3 章以后，打开右侧栏，点刷新，再从「总览 → 改稿影响」查后文、伏笔和记忆。也可以从「溯源 → 时间线 → 重做」进入。可对照多次改稿，点击「定位原句」查看后文，按 Esc 返回原来的筛选。
 
@@ -221,15 +237,15 @@ memo_digest(dir, book, chapter, path="正文/第12章.md", cards=[...], sheet={.
 | 插件列表名 | 褪色 |
 | 面板名 | 长篇记忆 |
 | 包名 | `dsh-novel-fade` |
-| 版本 | v0.9.0 |
+| 版本 | v0.9.1 |
 | 运行环境 | Node.js ≥ 20 |
 | 外部依赖 | 零依赖（右栏只用 DSH 官方 `sidebarRight*`，不依赖第三方侧栏插件） |
 | 工具 | 十个 `memo_*` |
-| 右栏 RPC | `panel` / `curve` / `chapter` / `sourceIndex` / `sourceSlice` / `brief` / `timeline` / `character` / `artifact` / `impact` / `status` / `setMode`（全部按 `sessionId` 寻址） |
+| 右栏 RPC | `panel` / `curve` / `chapter` / `sourceIndex` / `sourceSlice` / `brief` / `timeline` / `character` / `artifact` / `impact` / `reviewImpact` / `status` / `setMode`（全部按 `sessionId` 寻址） |
 | 数据目录 | `<工作区>/.dsh-novel-fade/<book>/`（书库索引在 `<DSH_HOME>/dsh-novel-fade/library.json`） |
 | 记忆分层 | L0 硬契约 / L1 事件 / L2 近期上下文 / L3 归档 |
 | 衰减 | `accessibility` 随章衰减；0.55 是 precise 的分界；L0 不衰减 |
-| 测试 | 完整工作区 `npm test` 324/324。独立仓库缺少相邻 kit 时，跳过 5 项跨仓兼容测试 |
+| 测试 | 完整工作区 `npm test` 332/332。独立仓库缺少相邻 kit 时，跳过 5 项跨仓兼容测试 |
 | 默认状态 | 关闭（`/memo on` 启用） |
 | 许可 | MIT |
 

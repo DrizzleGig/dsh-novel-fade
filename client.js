@@ -58,6 +58,7 @@ window.__ModuleLoader__.load({
         ['character', [param('sessionId', sessionIdSchema), param('options', jsonObjectSchema)], panelResultSchema, 'FadePanel'],
         ['artifact', [param('sessionId', sessionIdSchema), param('options', jsonObjectSchema)], panelResultSchema, 'FadePanel'],
         ['impact', [param('sessionId', sessionIdSchema), param('options', jsonObjectSchema)], panelResultSchema, 'FadePanel'],
+        ['reviewImpact', [param('sessionId', sessionIdSchema), param('options', jsonObjectSchema)], panelResultSchema, 'FadePanel'],
       ].map(([method, parameters, result, typeSymbol]) => ({
         id: `dsh-novel-fade#memoMode/${method}`,
         namespace: 'memoMode',
@@ -473,6 +474,22 @@ button.fade-marker:hover{color:var(--fade-text)}
 .fade-impact-row mark{background:color-mix(in srgb,var(--fade-warn) 24%,transparent);color:inherit;border-radius:2px}
 .fade-impact-tag{color:var(--fade-warn);font-size:11px;flex:none}
 .fade-impact-row[data-linked="1"] .fade-impact-tag{color:var(--fade-brand)}
+.fade-review-tools{display:flex;align-items:center;gap:10px;min-width:0}
+.fade-review-tools select{max-width:58%;flex:none}
+.fade-review-tools progress{height:5px;display:block;margin-top:5px;border:0;background:var(--fade-line);border-radius:6px;width:100%;overflow:hidden;accent-color:var(--fade-brand)}
+.fade-review-tools progress::-webkit-progress-bar{background:var(--fade-line)}
+.fade-review-tools progress::-webkit-progress-value{background:var(--fade-brand)}
+.fade-review-actions{display:grid;grid-template-columns:1.12fr 1fr .88fr;gap:4px;padding-top:9px;margin-top:9px;border-top:1px solid var(--fade-line)}
+.fade-root .fade-review-actions .fade-btn{padding:0 2px;font-size:11.5px;color:var(--fade-text);min-width:0}
+.fade-review-actions button[data-current="1"]{color:var(--fade-brand)!important;border-color:currentColor;background:var(--fade-brand-soft)}
+.fade-review-state{color:var(--fade-brand);font-size:11px;font-weight:600}
+.fade-review-state[data-state="later"]{color:var(--fade-warn)}
+.fade-review-foot{min-width:0;flex:1;overflow-wrap:anywhere;font-size:11.5px;line-height:1.6;color:var(--fade-muted)}
+.fade-review-foot[role="alert"]{color:var(--fade-warn)}
+.fade-review-controls{display:contents;border:0;margin:0;padding:0}
+.fade-sheet:has(.fade-review-controls){height:94%}
+.fade-review-foot:focus{outline:none}
+.fade-review-controls>*{flex-shrink:0;min-width:0;overflow-wrap:anywhere}
 .fade-root .fade-foot{font-size:10.5px}
 .fade-root .fade-quick .fade-qsub{white-space:normal}
 .fade-root .fade-nav .fade-cta:hover{background:var(--fade-brand);color:var(--fade-bg)}
@@ -1574,7 +1591,7 @@ button.fade-marker:hover{color:var(--fade-text)}
             ? `记忆 v${snapshot.revision} · 快照 ${clock(snapshot.generatedAt)}`
             : panel.phase === 'loading' ? '读取中…' : snapshot ? '暂无记忆' : '未加载'),
           warnings.length ? h('button', { className: 'fade-link', type: 'button', onClick: () => setSheet({ type: 'warnings' }) }, `${warnings.length} 条提示`) : null,
-          h('span', null, '只读'))),
+          h('span', null, '正文只读'))),
       layers.map((item, index) => {
         const active = index === history.length
         return h('div', { key: index, hidden: !active },
@@ -2200,7 +2217,9 @@ button.fade-marker:hover{color:var(--fade-text)}
     const IMPACT_GROUPS = { all: '全部', source: '后文', thread: '伏笔', memory: '记忆' }
     const IMPACT_REASON = { direct: '直接引用', indirect: '间接引用', wording: '旧措辞', changed: '改前用词', fact: '同一事实键', keyword: '关键词', legacy: '归属待核' }
 
-    function ImpactRow({ row, data, onSource, onCard }) {
+    const REVIEW_STATES = { pending: '待处理', later: '稍后处理', unaffected: '确认无影响', fixed: '已修正' }
+
+    function ImpactRow({ row, data, onSource, onCard, onMark, disabled }) {
       const origin = data.old.find(c => c.id === row.oldId) ?? data.retired.find(t => t.id === row.oldId)
       const linked = row.via != null
       const position = row.term ? row.text.indexOf(row.term) : -1
@@ -2218,9 +2237,18 @@ button.fade-marker:hover{color:var(--fade-text)}
         row.reason === 'fact' ? h('div', { className: 'fade-sub' }, `同一事实键「${row.term}」可能表示情节推进。`) : null,
         row.dueChapter ? h('div', { className: 'fade-sub' }, `约定第 ${row.dueChapter} 章前处理`) : null,
         row.paused ? h('div', { className: 'fade-sub' }, '来源已被替换，写前简报已暂停引用。') : null,
-        row.cardId || row.sha256 ? h('div', { className: 'fade-tlf' },
+        row.cardId || row.sha256 || row.state !== 'pending' ? h('div', { className: 'fade-tlf' },
           row.cardId ? h(Btn, { onClick: () => onCard(row.cardId) }, '查看记忆卡') : null,
-          row.sha256 ? h(Btn, { onClick: () => onSource(row) }, '定位原句') : null) : null)
+          row.sha256 ? h(Btn, { onClick: () => onSource(row) }, '定位原句') : null,
+          row.state !== 'pending' ? h(React.Fragment, null,
+            h('span', { className: 'fade-review-state', 'data-state': row.state }, REVIEW_STATES[row.state]),
+            h(Btn, { disabled, onClick: () => onMark(row, 'pending') }, '移回待处理')) : null) : null,
+        h('div', { className: 'fade-review-actions', role: 'group', 'aria-label': `处理第 ${row.chapter} 章的${row.title}` },
+          ['unaffected', 'later', 'fixed'].map(state => h('button', {
+            type: 'button', key: state, className: 'fade-btn', disabled: disabled || row.state === state,
+            'aria-pressed': row.state === state, 'data-current': row.state === state ? '1' : '0',
+            onClick: event => { if (event.detail < 2) onMark(row, state) },
+          }, REVIEW_STATES[state]))))
     }
 
     function ImpactDiff({ data }) {
@@ -2239,60 +2267,105 @@ button.fade-marker:hover{color:var(--fade-text)}
     }
 
     function ImpactSheet({ remote, sessionId, book, item, snapshot, onSource, onCard, onClose }) {
-      const [request, setRequest] = React.useState({ chapter: item.chapter, baseVersion: item.baseVersion, keyword: '' })
+      const [request, setRequest] = React.useState({ chapter: item.chapter, baseVersion: item.baseVersion, keyword: '', status: 'pending' })
+      const [saved, setSaved] = React.useState(null)
+      const [saving, setSaving] = React.useState(false)
+      const [saveError, setSaveError] = React.useState('')
+      const pending = React.useRef(false)
+      const notice = React.useRef(null)
+      React.useLayoutEffect(() => {
+        if (!saving && (saved || saveError)) notice.current?.focus({ preventScroll: true })
+      }, [saved, saveError, saving])
       const [word, setWord] = React.useState('')
       const [group, setGroup] = React.useState('all')
       const [limit, setLimit] = React.useState(8)
       const call = React.useCallback(async () => {
         const value = unwrap(await remote.impact(sessionId, { ...request, book, expectedRevision: snapshot.revision }))
+        if (!value.reviews || !value.groups) throw new Error('宿主还没有加载处理进度功能，请重载插件。')
         if (value.book !== book || value.revision !== snapshot.revision || value.chapter !== request.chapter) {
           throw new Error('书稿已变化，请关闭详情并刷新。')
         }
         return value
       }, [remote, sessionId, book, request, snapshot.revision])
       const result = useRemoteCall(call)
-      const data = result.data
+      const data = saved?.call === call ? saved.data : result.data
       const coverage = data?.coverage
       const counts = data?.counts
       const total = counts ? counts.source + counts.thread + counts.memory : 0
-      const paged = data && total > data.page.limit
-      const rows = data?.rows.filter(r => group === 'all' || group === r.kind) ?? []
+      const reviews = data?.reviews
+      const change = data?.change
+      const rows = data?.rows.filter(row => group === 'all' || row.kind === group) ?? []
+      const selectGroup = key => {
+        if (key === group || pending.current) return
+        if (data.page.filter === 'all' && data.groups.all <= data.page.limit) {
+          setGroup(key)
+          setLimit(8)
+        } else choose({}, key)
+      }
       const choose = (change, filter = 'all') => {
+        if (pending.current) return
+        setSaved(null)
+        setSaveError('')
         setGroup(filter)
         setLimit(8)
         setRequest({ ...request, offset: 0, filter, ...change })
       }
-      const selectGroup = key => {
-        if (group === key) return
-        if (paged) choose({}, key)
-        else { setGroup(key); setLimit(8) }
+      const mark = async (row, state, undo = false) => {
+        if (pending.current || data.reviewError || saveError || row.state === state) return
+        pending.current = true
+        setSaving(true)
+        try {
+          const reply = unwrap(await remote.reviewImpact(sessionId, {
+            ...request, book, baseVersion: data.base, expectedRevision: data.revision,
+            offset: data.page.offset, reviewId: row.reviewId, expectedStamp: row.stamp, state,
+          }))
+          if (reply.book !== book || reply.revision !== data.revision || reply.chapter !== data.chapter
+            || reply.base !== data.base || reply.change?.reviewId !== row.reviewId || reply.change?.state !== state) {
+            throw new Error('处理结果与当前章节不一致，请重新读取。')
+          }
+          setSaved({ call, data: { ...reply, undone: undo } })
+        } catch (error) {
+          setSaveError(String(error?.message ?? error))
+        } finally {
+          pending.current = false
+          setSaving(false)
+        }
       }
       const chapters = snapshot.rewrites ?? []
       const versions = data?.versions ?? [request.baseVersion]
-      return h(Sheet, { title: '改稿影响', subtitle: '只读检查', onClose, wide: true },
+      const problem = saveError || data?.reviewError
+      const footer = data ? h(React.Fragment, null,
+        h('span', { className: 'fade-review-foot', tabIndex: -1, ref: notice, role: problem ? 'alert' : 'status' },
+          problem || (saving ? '正在保存处理进度…' : change
+            ? `${data.undone ? '已撤销 · ' : ''}第 ${change.chapter} 章 · ${change.title} · ${REVIEW_STATES[change.state]}`
+            : '仅记录本书核对进度，不会改写正文或恢复简报引用。')),
+        problem ? h(Btn, { onClick: () => choose({}, group) }, '重新读取')
+          : !saving && change && !data.undone ? h(Btn, { onClick: () => mark(change, change.previous, true) }, '撤销') : null) : null
+      return h(Sheet, { title: '改稿影响', subtitle: '正文只读', onClose, wide: true, footer },
+        h('fieldset', { className: 'fade-review-controls', disabled: saving, 'aria-busy': saving },
         h('div', { className: 'fade-impact-line' },
           h('select', { className: 'fade-select fade-grow', 'aria-label': '改稿章节', value: request.chapter,
             onChange: e => {
               const next = chapters.find(c => c.chapter === Number(e.target.value))
               setWord('')
-              choose({ chapter: next.chapter, baseVersion: next.version - 1, keyword: '' })
+              choose({ chapter: next.chapter, baseVersion: next.version - 1, keyword: '', status: 'pending' })
             } },
             !chapters.some(c => c.chapter === request.chapter)
               ? h('option', { value: request.chapter }, `第 ${request.chapter} 章`) : null,
             chapters.map(c => h('option', { key: c.chapter, value: c.chapter }, `第 ${c.chapter} 章 · 现 v${c.version}`))),
           h('select', { className: 'fade-select', 'aria-label': '对照旧版', value: request.baseVersion,
-            onChange: e => choose({ baseVersion: Number(e.target.value) }) },
+            onChange: e => choose({ baseVersion: Number(e.target.value), status: 'pending' }) },
             versions.map(v => h('option', { key: v, value: v }, `对照 v${v}`)))),
         result.error ? h(ErrorBox, { error: result.error, onRetry: result.reload }) : null,
         !data && !result.error ? h(Loading, { label: '核对记忆和已保存的后文…' }) : null,
         data ? h(React.Fragment, null,
           h('section', { className: 'fade-impact-summary', role: 'status' },
-            h('strong', null, `${counts.references} 条引用`, h('span', null, ' · '), `${total - counts.references} 条待核对`),
-            h('div', null, `涉及后文 ${counts.chapters} 章。文字相似或沿用同一事实键，需结合情节判断。`),
+            h('strong', null, `${counts.references} 条引用`, h('span', null, ' · '), `${total - counts.references} 条可能相关`),
+            h('div', null, `涉及后文 ${counts.chapters} 章。处理进度按本次对照和检索结果统计。`),
             h(ImpactDiff, { data })),
           data.alsoReferenced.length ? h('div', { className: 'fade-tlf' },
             h('span', { className: 'fade-sub' }, '还有引用指向其他旧版'),
-            data.alsoReferenced.map(v => h(Btn, { key: v, onClick: () => choose({ baseVersion: v }) }, `查看 v${v}`))) : null,
+            data.alsoReferenced.map(v => h(Btn, { key: v, onClick: () => choose({ baseVersion: v, status: 'pending' }) }, `查看 v${v}`))) : null,
           data.commonCount ? h('div', { className: 'fade-impact-line' },
             h('span', { className: 'fade-sub fade-grow' }, `「${data.commonTerms.join('」「')}」等高频短语共 ${data.commonCount} 条`),
             h(Btn, { onClick: () => choose({ includeCommon: !request.includeCommon }) },
@@ -2315,18 +2388,33 @@ button.fade-marker:hover{color:var(--fade-text)}
           data.keyword ? h('div', { className: 'fade-impact-line' },
             h('span', { className: 'fade-sub fade-grow' }, `文字匹配「${data.keyword}」，保留已有引用。`),
             h(Btn, { onClick: () => { setWord(''); choose({ keyword: '' }) } }, '自动匹配')) : null,
+          total && reviews && !data.reviewError ? h('div', { className: 'fade-review-tools' },
+            h('select', { className: 'fade-select', value: request.status, 'aria-label': '处理状态',
+              onChange: e => choose({ status: e.target.value }) },
+              Object.entries(REVIEW_STATES).map(([id, label]) => h('option', { key: id, value: id }, `${label} · ${reviews[id]}`)),
+              h('option', { value: 'all' }, `全部状态 · ${total}`)),
+            h('div', { className: 'fade-grow fade-sub' },
+              `已处理 ${reviews.fixed + reviews.unaffected}/${total} · 稍后 ${reviews.later}`,
+              h('progress', { value: reviews.fixed + reviews.unaffected, max: total, 'aria-label': '已处理' }))) : null,
           h('div', { className: 'fade-impact-groups' }, Object.entries(IMPACT_GROUPS).map(([key, label]) =>
             h(Chip, { key, active: group === key, onClick: () => selectGroup(key) },
-              `${label} ${key === 'all' ? total : counts[key]}`))),
-          !rows.length ? h(Empty, { title: data.commonCount && !request.includeCommon ? '当前范围没有其他匹配' : '当前范围未找到匹配' }, '未保存的章节和换说法的设定可能漏检。可输入旧地名、物件或台词再查。') : null,
-          rows.slice(0, limit).map((row, i) => h(ImpactRow, { key: i, row, data, onSource, onCard })),
+              `${label} ${data.groups[key]}`))),
+          !rows.length && total ? h('div', { className: 'fade-card' },
+            h('b', null, data.groups.all ? '这个分类暂时没有匹配项' : request.status !== 'pending' ? '此状态下暂无记录'
+              : reviews.later ? '待处理已清空，还有稍后处理的条目' : '当前范围已全部核对'),
+            h('div', { className: 'fade-tlf' },
+              reviews.pending ? h(Btn, { primary: true, onClick: () => choose({ status: 'pending' }) }, `继续处理 ${reviews.pending} 条`) : null,
+              reviews.later ? h(Btn, { onClick: () => choose({ status: 'later' }) }, '查看稍后处理') : null,
+              h(Btn, { onClick: () => choose({ status: 'all' }) }, '查看全部状态'))) : null,
+          !total ? h(Empty, { title: data.commonCount && !request.includeCommon ? '当前范围没有其他匹配' : '当前范围未找到匹配' }, '未保存的章节和换说法的设定可能漏检。可输入旧地名、物件或台词再查。') : null,
+          rows.slice(0, limit).map(row => h(ImpactRow, { key: row.reviewId, row, data, onSource, onCard, onMark: mark, disabled: !!problem })),
           rows.length > limit ? h(Btn, { onClick: () => setLimit(limit + 8) }, '显示更多') : null,
           data.page.total > data.page.limit && rows.length <= limit ? h('div', { className: 'fade-impact-line' },
             h(Btn, { onClick: () => choose({ offset: data.page.offset - data.page.limit }, group), disabled: data.page.offset === 0 }, '上一页'),
             h('span', { className: 'fade-sub fade-grow' }, `${1 + data.page.offset / data.page.limit} / ${Math.ceil(data.page.total / data.page.limit)}`),
             h(Btn, { onClick: () => choose({ offset: data.page.offset + data.page.limit }, group),
               disabled: data.page.offset + rows.length >= data.page.total }, '下一页')) : null,
-          h('div', { className: 'fade-sub' }, '只检查本书已保存的版本，每章原文列一处匹配。核对后再改对应章节，重新沉淀并刷新。')) : null)
+          h('div', { className: 'fade-sub' }, '只检查本书已保存的版本，每章原文列一处匹配。核对后再改对应章节，重新沉淀并刷新。')) : null))
     }
 
     function SourceSheet({ remote, sessionId, book, chapter, query, sha256, onClose }) {

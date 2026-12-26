@@ -1,5 +1,5 @@
 /**
- * dsh-novel-fade — 有损记忆 / 小说记忆插件（v0.9.0）
+ * dsh-novel-fade — 有损记忆 / 小说记忆插件（v0.9.1）
  *
  * 独立运行：不 import beat，不调用 beat 工具。
  * 装了 dsh-novel-beat 时，只读 <dir>/.dsh-novel-beat/<book>/book.json 做增强。
@@ -15,7 +15,7 @@ import { memoryState } from './lib/state.js'
 import { createFadeService } from './lib/service.js'
 import { resolveMode } from './lib/mode.js'
 
-const VERSION = '0.9.0'
+const VERSION = '0.9.1'
 
 export const inject = ['tools', 'commands', 'workingDirectory', 'agents']
 

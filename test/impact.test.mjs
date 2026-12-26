@@ -3,10 +3,13 @@ import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import { toolDefinitions } from '../lib/tools.js'
 import { bookFilePath, mutateMemory, readMemory } from '../lib/store.js'
 import { sourceChapterPath, sourceIndexPath, ingestChapter } from '../lib/source.js'
-import { readImpact } from '../lib/impact.js'
+import { readImpact, reviewImpact } from '../lib/impact.js'
+import { reviewFile } from '../lib/impact-reviews.js'
 import { readPanelSnapshot, readChapterDetail } from '../lib/panel.js'
 import { buildTimeline } from '../lib/timeline.js'
 
@@ -235,5 +238,177 @@ test('pre-upgrade unversioned thread stays visible for review without changing t
   const report = await impact()
   assert.equal(report.rows[0].reason, 'legacy')
   assert.equal(report.counts.references, 0)
+  assert.deepEqual(await bytes(), before)
+})
+
+async function reviewFixture(t) {
+  const ctx = await fixture(t)
+  await ctx.digest(3, old, {}, { threads: [{ text:'码头盯梢' }] })
+  await ctx.digest(5, '送信人穿过了人群。', {sourceCardIds}, {
+    threads: [{text:'是否能赶上', sourceCardIds}, {text:'渡口是否还开着', sourceCardIds}],
+  })
+  await ctx.digest(6, '在东门交还铜钱。')
+  await ctx.digest(3, next, {}, {replace:true})
+  const report = await ctx.impact()
+  const mark = (row, state, extra = {}) => reviewImpact(ctx.dir, book, {
+    chapter: report.chapter, baseVersion: report.base, expectedRevision: report.revision,
+    reviewId: row.reviewId, expectedStamp: row.stamp, state, ...extra,
+  })
+  return {...ctx, report, mark, file:reviewFile(ctx.dir, book)}
+}
+
+test('review decisions persist independently, support undo, and store no draft excerpts', async t => {
+  const {report, mark, bytes, file, call, impact} = await reviewFixture(t)
+  await assert.rejects(readFile(file), {code:'ENOENT'})
+  const before = await bytes()
+  const brief = (await call('brief', {chapter:7})).markdown
+  const rows = report.rows.filter(r => r.kind === 'thread')
+  assert.equal(rows.length, 2)
+  assert.notEqual(rows[0].reviewId, rows[1].reviewId)
+  const a = await mark(rows[0], 'later', {status:'pending'})
+  assert.equal(a.reviews.later, 1)
+  assert.equal(a.groups.thread, 1)
+  assert.equal(a.change.previous, 'pending')
+  const b = await mark(rows[1], 'unaffected')
+  assert.equal(b.reviews.unaffected, 1)
+  const c = await mark(a.change, 'fixed')
+  assert.equal(c.change.previous, 'later')
+  assert.equal((await impact({status:'fixed'})).rows[0].reviewId, rows[0].reviewId)
+  const undo = await mark(c.change, c.change.previous)
+  assert.equal(undo.reviews.fixed, 0)
+  assert.equal(undo.reviews.later, 1)
+  const cleared = await mark(undo.change, 'pending')
+  assert.equal(cleared.reviews.later, 0)
+  assert.equal((await mark(rows[0], 'later')).code, 'review-conflict')
+  assert.doesNotMatch(await readFile(file, 'utf8'), /铜钱|渡口|送信人|赶上|c3-v1|旧措辞/)
+  assert.deepEqual(await bytes(), before)
+  assert.equal((await call('brief', {chapter:7})).markdown, brief)
+})
+
+test('review invalidates changed targets and comparisons, preserves unrelated chapters and rejects stale writes', async t => {
+  const {report, mark, impact, digest, file} = await reviewFixture(t)
+  const thread = report.rows.find(r => r.kind === 'thread')
+  const source = report.rows.find(r => r.kind === 'source')
+  await mark(thread, 'fixed')
+  const sourceDecision = await mark(source, 'later')
+  await digest(9, '林昭终于回到了家。')
+  assert.equal((await impact()).reviews.fixed, 1)
+  const saved = await readFile(file)
+  assert.equal((await mark(report.rows[0], 'fixed')).code, 'revision-conflict')
+  assert.deepEqual(await readFile(file), saved)
+  await digest(6, '在东门交还铜钱。', {}, {replace:true})
+  const refreshed = await impact()
+  assert.equal(refreshed.reviews.fixed, 1)
+  assert.equal(refreshed.reviews.later, 0)
+  assert.equal((await mark(sourceDecision.change, 'fixed', {expectedRevision:refreshed.revision})).code, 'review-stale')
+  await digest(3, '改在南桥交还铜钱。', {}, {replace:true})
+  assert.equal((await impact({baseVersion:1})).reviews.fixed, 0)
+  assert.equal((await impact({baseVersion:2})).reviews.fixed, 0)
+})
+
+test('review rejects stale source bytes, invalid actions, invented item keys and corrupt progress without overwrite', async t => {
+  const {dir, report, mark, impact, file} = await reviewFixture(t)
+  const source = report.rows.find(r => r.kind === 'source')
+  await writeFile(sourceChapterPath(dir, book, source.chapter), '原文独立变化')
+  assert.equal((await mark(source, 'fixed')).code, 'review-stale')
+  assert.equal((await mark(report.rows[0], 'delete')).code, 'bad-review')
+  assert.equal((await mark(report.rows[0], 'fixed', {expectedRevision:null})).code, 'bad-review')
+  assert.equal((await mark(report.rows[0], 'fixed', {reviewId:'a'.repeat(64)})).code, 'review-conflict')
+  await assert.rejects(readFile(file), {code:'ENOENT'})
+  await writeFile(file, '{bad')
+  const snapshot = await impact()
+  assert.ok(snapshot.reviewError)
+  assert.ok(snapshot.rows.length)
+  assert.equal((await mark(report.rows[0], 'fixed')).code, 'review-corrupt')
+  assert.equal(await readFile(file, 'utf8'), '{bad')
+})
+
+test('review concurrent writes merge distinct items, stale operations never clobber one decision', async t => {
+  const {report, mark, impact} = await reviewFixture(t)
+  const [x, y] = report.rows
+  const results = await Promise.all([mark(x, 'fixed'), mark(x, 'later'), mark(y, 'unaffected')])
+  assert.equal(results.filter(r => r.ok).length, 2)
+  assert.equal(results.filter(r => r.code === 'review-conflict').length, 1)
+  const after = await impact()
+  assert.equal(after.reviews.unaffected, 1)
+  assert.equal(after.reviews.fixed + after.reviews.later, 1)
+})
+
+test('review is isolated by book and workspace, and manual search cannot suppress a different passage', async t => {
+  const first = await reviewFixture(t)
+  const second = await reviewFixture(t)
+  const source = first.report.rows.find(r => r.kind === 'source')
+  assert.equal((await second.mark(source, 'fixed')).code, 'review-conflict')
+  await assert.rejects(readFile(second.file), {code:'ENOENT'})
+  assert.equal((await first.mark(source, 'unaffected')).reviews.unaffected, 1)
+  assert.equal((await second.impact()).reviews.unaffected, 0)
+  const byWord = await first.impact({keyword:'檐下'})
+  assert.equal(byWord.reviews.unaffected, 0)
+  const sameWord = await first.impact({keyword:source.term})
+  assert.equal(sameWord.reviews.unaffected, 1)
+  const missing = await readImpact(first.dir, '另一本', {chapter:3})
+  assert.equal(missing.code, 'no-book')
+})
+
+test('review across independent processes keeps both decisions and rejects a stale revision of the same item', async t => {
+  const { report, dir, impact, bytes } = await reviewFixture(t)
+  const before = await bytes()
+  const run = async (row, state) => {
+    const options = {
+      chapter: report.chapter, baseVersion: report.base, expectedRevision: report.revision,
+      reviewId: row.reviewId, expectedStamp: row.stamp, state,
+    }
+    const code = `
+      import { reviewImpact } from '${new URL('../lib/impact.js', import.meta.url).href}'
+      const reply = await reviewImpact(...JSON.parse(process.argv[1]))
+      console.log(reply.ok ? 'ok' : reply.code)
+    `
+    const result = await promisify(execFile)(process.execPath, [
+      '--input-type=module', '-e', code, JSON.stringify([dir, book, options]),
+    ], { windowsHide: true })
+    return result.stdout.trim()
+  }
+  const [one, two] = report.rows
+  const results = await Promise.all([run(one, 'fixed'), run(two, 'later'), run(one, 'unaffected')])
+  assert.deepEqual(results.sort(), ['ok', 'ok', 'review-conflict'])
+  const fresh = await impact()
+  assert.equal(fresh.reviews.later, 1)
+  assert.equal(fresh.reviews.fixed + fresh.reviews.unaffected, 1)
+  assert.deepEqual(await bytes(), before)
+})
+
+test('reviewing the last pending entry on page two returns a full first page and undo restores the entry', async t => {
+  const {dir, digest, impact} = await fixture(t)
+  await digest(3, old)
+  for (let chapter = 4; chapter <= 5; chapter++) {
+    const cards = Array.from({length:chapter === 4 ? 20 : 17}, (_, i) => ({topic:'信物' + i, sourceCardIds}))
+    await digest(chapter, '信物都被装入盒中。', {}, {cards})
+  }
+  await digest(3, next, {}, {replace:true})
+  const options = {chapter:3, baseVersion:1, status:'pending', filter:'memory', offset:36}
+  const page = await impact(options)
+  assert.equal(page.rows.length, 1)
+  const row = page.rows[0]
+  const mark = state => reviewImpact(dir, book, { ...options, reviewId:row.reviewId, expectedRevision:page.revision, ...state })
+  const saved = await mark({state:'unaffected', expectedStamp:row.stamp})
+  assert.equal(saved.page.offset, 0)
+  assert.equal(saved.rows.length, 36)
+  assert.equal(saved.groups.memory, 36)
+  assert.equal(saved.reviews.unaffected, 1)
+  const restored = await mark({state:saved.change.previous, expectedStamp:saved.change.stamp})
+  assert.equal(restored.page.offset, 36)
+  assert.equal(restored.rows[0].reviewId, row.reviewId)
+})
+
+test('review refuses to replace progress if an atomic backup fails', async t => {
+  const { mark, report, file, bytes } = await reviewFixture(t)
+  const { mkdir } = await import('node:fs/promises')
+  const before = await bytes()
+  await mark(report.rows[0], 'fixed')
+  const saved = await readFile(file)
+  await mkdir(file + '.bak')
+  const failed = await mark(report.rows[1], 'later')
+  assert.equal(failed.code, 'review-write-failed')
+  assert.deepEqual(await readFile(file), saved)
   assert.deepEqual(await bytes(), before)
 })

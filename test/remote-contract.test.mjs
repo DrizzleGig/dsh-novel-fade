@@ -9,10 +9,10 @@ const byMethod = new Map(DESCRIPTORS.map((descriptor) => [descriptor.method, des
 
 const READ_METHODS = ['panel', 'curve', 'chapter', 'sourceIndex', 'sourceSlice', 'brief', 'timeline', 'character', 'artifact', 'impact']
 
-test('remote-contract: twelve methods share the memoMode service', () => {
+test('remote-contract: thirteen methods share the memoMode service', () => {
   assert.equal(TYPERT_REMOTE.package, 'dsh-novel-fade')
-  assert.equal(DESCRIPTORS.length, 12)
-  assert.deepEqual([...byMethod.keys()].sort(), [...READ_METHODS, 'setMode', 'status'].sort())
+  assert.equal(DESCRIPTORS.length, 13)
+  assert.deepEqual([...byMethod.keys()].sort(), [...READ_METHODS, 'setMode', 'status', 'reviewImpact'].sort())
   for (const descriptor of DESCRIPTORS) {
     assert.equal(descriptor.service, 'memoMode')
     assert.equal(descriptor.namespace, 'memoMode')
@@ -34,6 +34,7 @@ test('remote-contract: every v0.6 read method is session-addressed', () => {
   assert.deepEqual(byMethod.get('character').parameters.map((item) => item.name), ['sessionId', 'options'])
   assert.deepEqual(byMethod.get('artifact').parameters.map((item) => item.name), ['sessionId', 'options'])
   assert.deepEqual(byMethod.get('impact').parameters.map((item) => item.name), ['sessionId', 'options'])
+  assert.deepEqual(byMethod.get('reviewImpact').parameters.map((item) => item.name), ['sessionId', 'options'])
   // The old workspace-addressed surface is gone for good.
   for (const method of ['workspaces', 'books', 'snapshot', 'briefPreview']) {
     assert.equal(byMethod.has(method), false, `${method} must not come back`)
@@ -45,7 +46,7 @@ test('remote-contract: status/setMode use FadeMode, reads use FadePanel', () => 
     assert.equal(byMethod.get(method).result.mode, 'strict')
     assert.equal(byMethod.get(method).result.typeSymbol, 'FadeMode')
   }
-  for (const method of READ_METHODS) {
+  for (const method of [...READ_METHODS, 'reviewImpact']) {
     assert.equal(byMethod.get(method).result.typeSymbol, 'FadePanel')
   }
 })
@@ -71,7 +72,7 @@ test('remote-contract: codecs reject malformed input before the Host sees it', (
   assert.doesNotThrow(() => mode.parameters[1].codec.create().parse(true))
   assert.throws(() => mode.parameters[1].codec.create().parse('true'), /boolean/)
 
-  for (const method of READ_METHODS) {
+  for (const method of [...READ_METHODS, 'reviewImpact']) {
     const codec = byMethod.get(method).parameters[1].codec.create()
     assert.doesNotThrow(() => codec.parse({ chapter: 3, series: 'people' }))
     assert.throws(() => codec.parse(null), /JSON object/)

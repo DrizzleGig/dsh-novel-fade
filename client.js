@@ -57,6 +57,7 @@ window.__ModuleLoader__.load({
         ['timeline', [param('sessionId', sessionIdSchema), param('options', jsonObjectSchema)], panelResultSchema, 'FadePanel'],
         ['character', [param('sessionId', sessionIdSchema), param('options', jsonObjectSchema)], panelResultSchema, 'FadePanel'],
         ['artifact', [param('sessionId', sessionIdSchema), param('options', jsonObjectSchema)], panelResultSchema, 'FadePanel'],
+        ['impact', [param('sessionId', sessionIdSchema), param('options', jsonObjectSchema)], panelResultSchema, 'FadePanel'],
       ].map(([method, parameters, result, typeSymbol]) => ({
         id: `dsh-novel-fade#memoMode/${method}`,
         namespace: 'memoMode',
@@ -455,6 +456,23 @@ button.fade-marker:hover{color:var(--fade-text)}
 .fade-root .fade-series{white-space:normal}
 .fade-root .fade-srow-body{line-height:1.75;color:var(--fade-text)}
 .fade-root .fade-sourcebox mark{background:color-mix(in srgb,#f7bc37 42%,transparent)}
+.fade-root .fade-impact-launch{flex-direction:row;align-items:center;gap:9px;min-height:58px;font-size:12px;line-height:1.6}
+.fade-impact-launch .fade-sub{display:block}
+.fade-impact-launch>span:last-child,.fade-impact-launch>svg{color:var(--fade-brand)}
+.fade-impact-line{display:flex;gap:7px;align-items:center;min-width:0}
+.fade-impact-line b{flex:none}
+.fade-impact-summary{background:var(--fade-brand-soft);border-radius:10px;padding:11px 12px;color:var(--fade-muted);font-size:12px;line-height:1.65}
+.fade-impact-summary strong{display:block;font-size:15px;color:var(--fade-text);margin-bottom:3px}
+.fade-impact-diff summary{color:var(--fade-brand);cursor:pointer;padding-top:7px}
+.fade-impact-side{border-inline-start:2px solid var(--fade-warn);padding-left:9px;margin-top:9px;color:var(--fade-text)}
+.fade-impact-side[data-new="1"]{border-color:var(--fade-brand)}
+.fade-impact-groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.fade-root .fade-impact-groups .fade-chip{justify-content:center;font-family:inherit;padding:0 2px;font-size:11px;height:32px}
+.fade-impact-row{font-size:12px;line-height:1.6}
+.fade-impact-row p{margin:6px 0;white-space:pre-wrap}
+.fade-impact-row mark{background:color-mix(in srgb,var(--fade-warn) 24%,transparent);color:inherit;border-radius:2px}
+.fade-impact-tag{color:var(--fade-warn);font-size:11px;flex:none}
+.fade-impact-row[data-linked="1"] .fade-impact-tag{color:var(--fade-brand)}
 .fade-root .fade-foot{font-size:10.5px}
 .fade-root .fade-quick .fade-qsub{white-space:normal}
 .fade-root .fade-nav .fade-cta:hover{background:var(--fade-brand);color:var(--fade-bg)}
@@ -887,8 +905,9 @@ button.fade-marker:hover{color:var(--fade-text)}
         h('span', { className: 'go' }, '查看详情')))
     }
 
-    function Overview({ snapshot, onPerson, onSearch, onSource, onProvenance, onBrief, onSeries, onHealthAction, onCurve }) {
+    function Overview({ snapshot, onPerson, onSearch, onSource, onProvenance, onBrief, onSeries, onHealthAction, onCurve, onImpact }) {
       const people = snapshot.people ?? []
+      const recent = snapshot.rewrites?.[0]
       return h(React.Fragment, null,
         h('div', { className: 'fade-quick' },
           h('button', { type: 'button', className: 'fade-qbtn', 'data-p': '1', onClick: onSearch },
@@ -902,6 +921,11 @@ button.fade-marker:hover{color:var(--fade-text)}
           h('button', { type: 'button', className: 'fade-qbtn', onClick: onProvenance },
             h('div', { className: 'fade-qtop' }, h(Icon, { name: 'timeline', size: 12 }), '看变更'),
             h('div', { className: 'fade-qsub' }, '时间线 · 收据'))),
+        recent ? h('button', { type: 'button', className: 'fade-impact-launch fade-qbtn', onClick: () => onImpact(recent) },
+          h(Icon, { name: 'timeline', size: 16 }),
+          h('span', { className: 'fade-grow' }, h('b', null, '改稿影响'),
+            h('span', { className: 'fade-sub' }, `第 ${recent.chapter} 章 · 检查已存后文、伏笔和记忆`)),
+          h('span', null, '检查 ›')) : null,
         snapshot.health ? h(HealthCard, { health: snapshot.health, onAction: onHealthAction }) : null,
         h(PeopleCard, { people, onPerson }),
         h(CurveSummaryCard, { curve: snapshot.curve, onOpen: onCurve }),
@@ -1006,7 +1030,7 @@ button.fade-marker:hover{color:var(--fade-text)}
     const TIMELINE_LABEL = { digest: '沉淀', replace: '重做', forget: '遗忘', restore: '恢复', pin: '钉住', unpin: '取消钉住' }
     const TIMELINE_TONE = { digest: '', replace: 'warn', forget: 'danger', restore: '', pin: '' }
 
-    function TimelinePane({ data, phase, error, onRetry, filter, onFilter, onOpen, onPage, onReceipt }) {
+    function TimelinePane({ data, phase, error, onRetry, filter, onFilter, onOpen, onPage, onReceipt, onImpact }) {
       if (!data) return phase === 'error' ? h(ErrorBox, { error, onRetry }) : h(Loading, { label: '读取变更记录…' })
       if (data.exists === false) return h(Empty, { title: '这本书还没有变更记录' }, '第一次 digest 后，这里会出现时间线。')
       const entries = data.entries ?? []
@@ -1033,6 +1057,7 @@ button.fade-marker:hover{color:var(--fade-text)}
                 h('div', { className: 'fade-tlt' }, entry.title),
                 entry.summary ? h('div', { className: 'fade-tls' }, entry.summary) : null,
                 h('div', { className: 'fade-tlf' },
+                  entry.type === 'replace' ? h(Btn, { onClick: () => onImpact(entry), primary: true }, '改稿影响') : null,
                   entry.chapter ? h(Btn, { onClick: () => onOpen(entry.chapter) }, '查看章节卡') : null,
                   entry.artifactId ? h(Btn, { onClick: () => onReceipt(entry.artifactId), title: entry.artifactId }, '查看收据') : null,
                   entry.cardIds?.length ? h('span', { className: 'fade-mini' }, `${entry.cardIds.length} 张卡`) : null))))))
@@ -1097,7 +1122,7 @@ button.fade-marker:hover{color:var(--fade-text)}
     }
 
     function ProvenancePane({
-      view, onView, timeline, timelineData, timelineFilter, onTimelineFilter, onTimelineEntry,
+      view, onView, timeline, timelineData, timelineFilter, onTimelineFilter, onTimelineEntry, onImpact,
       sourceIndex, indexState, sourceChapter, sourceQuery, onSourceQuery, onLoadSource, onPage, onReceipt,
       sourceResult, sourceBusy, artifactInput, onArtifactInput, artifactResult, artifactBusy, onArtifact,
     }) {
@@ -1108,7 +1133,7 @@ button.fade-marker:hover{color:var(--fade-text)}
           [['timeline', '时间线'], ['source', '原文'], ['receipt', '收据']].map(([id, label]) =>
             h('button', { key: id, type: 'button', 'data-a': view === id ? '1' : '0', 'aria-pressed': view === id, onClick: () => onView(id) }, label))),
         view === 'timeline'
-          ? h(TimelinePane, { data: timeline, phase: timelineData.phase, error: timelineData.error, onRetry: timelineData.reload, filter: timelineFilter, onFilter: onTimelineFilter, onOpen: onTimelineEntry, onPage, onReceipt })
+          ? h(TimelinePane, { data: timeline, phase: timelineData.phase, error: timelineData.error, onRetry: timelineData.reload, filter: timelineFilter, onFilter: onTimelineFilter, onOpen: onTimelineEntry, onPage, onReceipt, onImpact })
           : view === 'receipt'
             ? h(ArtifactLookup, { input: artifactInput, onInput: onArtifactInput, result: artifactResult, busy: artifactBusy, onLookup: onArtifact })
             : indexState.error ? h(ErrorBox, { error: indexState.error, onRetry: indexState.reload })
@@ -1314,6 +1339,7 @@ button.fade-marker:hover{color:var(--fade-text)}
       const openSource = (chapter, search = '') => {
         push({ type: 'source', chapter, query: search })
       }
+      const openImpact = ({ chapter, version }) => setSheet({ type: 'impact', chapter, baseVersion: version - 1 })
 
       const loadSource = (chapter, text = sourceQuery) => {
         if (!book || !chapter) return
@@ -1449,6 +1475,7 @@ button.fade-marker:hover{color:var(--fade-text)}
           onBrief: () => setSheet({ type: 'brief' }),
           onSeries: () => setSheet({ type: 'companions' }),
           onHealthAction: healthAction,
+          onImpact: openImpact,
           onCurve: () => setSheet({ type: 'curve' }),
         })
       } else if (tab === 'memory') {
@@ -1468,6 +1495,7 @@ button.fade-marker:hover{color:var(--fade-text)}
           timeline: timeline.data, timelineData: timeline, timelineFilter,
           onTimelineFilter: value => { setTimelineFilter(value); setCursor(0) },
           onTimelineEntry: showChapter, onPage: setCursor,
+          onImpact: openImpact,
           onReceipt: artifactId => {
             setArtifactInput(artifactId)
             setArtifactRequest({ book, artifactId, verify: false })
@@ -1493,6 +1521,11 @@ button.fade-marker:hover{color:var(--fade-text)}
           onEntity: openPerson, onClose: closeSheets,
         }
         switch (item.type) {
+          case 'impact': return h(ImpactSheet, {
+            ...common, snapshot, item,
+            onSource: row => push({ type: 'source', chapter: row.chapter, query: row.term, sha256: row.sha256 }),
+            onCard: cardId => push({ type: 'lookup', cardId, revision: snapshot.revision }),
+          })
           case 'brief': return h(BriefSheet, {
             ...common, chapter: item.chapter ?? snapshot.chapter, people: snapshot.people ?? [],
             policy: snapshot.briefPolicy ?? 'v1',
@@ -1508,7 +1541,7 @@ button.fade-marker:hover{color:var(--fade-text)}
             ...common, item, cardProps, onCard: openCard, revision: item.revision ?? snapshot.revision,
           })
           case 'character': return h(CharacterSheet, { ...common, name: item.name, onCard: openCard })
-          case 'source': return h(SourceSheet, { ...common, chapter: item.chapter, query: item.query })
+          case 'source': return h(SourceSheet, { ...common, chapter: item.chapter, query: item.query, sha256: item.sha256 })
           case 'companions': return h(CompanionsSheet, { companions: snapshot.companions, onClose: closeSheets })
           case 'warnings': return h(Sheet, { title: '记忆提示', onClose: closeSheets },
             snapshot.warnings.map((text, i) => h('div', { key: i, className: 'fade-card' }, text)))
@@ -2164,13 +2197,148 @@ button.fade-marker:hover{color:var(--fade-text)}
         : null)
     }
 
-    function SourceSheet({ remote, sessionId, book, chapter, query, onClose }) {
+    const IMPACT_GROUPS = { all: '全部', source: '后文', thread: '伏笔', memory: '记忆' }
+    const IMPACT_REASON = { direct: '直接引用', indirect: '间接引用', wording: '旧措辞', changed: '改前用词', fact: '同一事实键', keyword: '关键词', legacy: '归属待核' }
+
+    function ImpactRow({ row, data, onSource, onCard }) {
+      const origin = data.old.find(c => c.id === row.oldId) ?? data.retired.find(t => t.id === row.oldId)
+      const linked = row.via != null
+      const position = row.term ? row.text.indexOf(row.term) : -1
+      return h('section', { className: 'fade-card fade-impact-row', 'data-linked': linked ? '1' : '0' },
+        h('div', { className: 'fade-impact-line' },
+          h('b', null, `第 ${row.chapter} 章`),
+          h('span', { className: 'fade-grow' }, row.title),
+          h('span', { className: 'fade-impact-tag' }, IMPACT_REASON[row.reason])),
+        row.text ? h('p', null, position < 0 ? row.text : h(React.Fragment, null,
+          row.text.slice(0, position), h('mark', null, row.term), row.text.slice(position + row.term.length))) : null,
+        origin ? h('div', { className: 'fade-sub' },
+          `${linked ? '引用' : '对照'} v${data.base} · ${origin.topic || origin.text}`,
+          linked ? `（${row.oldId}）` : '',
+          row.reason === 'indirect' ? `，经 ${row.via}` : '') : null,
+        row.reason === 'fact' ? h('div', { className: 'fade-sub' }, `同一事实键「${row.term}」可能表示情节推进。`) : null,
+        row.dueChapter ? h('div', { className: 'fade-sub' }, `约定第 ${row.dueChapter} 章前处理`) : null,
+        row.paused ? h('div', { className: 'fade-sub' }, '来源已被替换，写前简报已暂停引用。') : null,
+        row.cardId || row.sha256 ? h('div', { className: 'fade-tlf' },
+          row.cardId ? h(Btn, { onClick: () => onCard(row.cardId) }, '查看记忆卡') : null,
+          row.sha256 ? h(Btn, { onClick: () => onSource(row) }, '定位原句') : null) : null)
+    }
+
+    function ImpactDiff({ data }) {
+      const side = (label, cards, clues, current) => h('div', { className: 'fade-impact-side', 'data-new': current },
+        h('b', null, label),
+        cards.map(card => h('div', { key: card.id },
+          h('span', { className: 'fade-sub' }, card.topic, ' · ', card.id),
+          h('div', null, card.gist || card.quote),
+          card.quote && card.quote !== card.gist ? h('div', { className: 'fade-sub' }, '「', card.quote, '」') : null)),
+        clues.map((t, i) => h('div', { key: i }, '伏笔 · ', t.text)),
+        !cards.length && !clues.length ? '没有可读记录' : null)
+      return h('details', { className: 'fade-impact-diff' },
+        h('summary', null, `对照旧版与现版 · v${data.base} → v${data.version}`),
+        side('改前', data.old, data.retired, '0'),
+        side('现在', data.current, data.planted, '1'))
+    }
+
+    function ImpactSheet({ remote, sessionId, book, item, snapshot, onSource, onCard, onClose }) {
+      const [request, setRequest] = React.useState({ chapter: item.chapter, baseVersion: item.baseVersion, keyword: '' })
+      const [word, setWord] = React.useState('')
+      const [group, setGroup] = React.useState('all')
+      const [limit, setLimit] = React.useState(8)
+      const call = React.useCallback(async () => {
+        const value = unwrap(await remote.impact(sessionId, { ...request, book, expectedRevision: snapshot.revision }))
+        if (value.book !== book || value.revision !== snapshot.revision || value.chapter !== request.chapter) {
+          throw new Error('书稿已变化，请关闭详情并刷新。')
+        }
+        return value
+      }, [remote, sessionId, book, request, snapshot.revision])
+      const result = useRemoteCall(call)
+      const data = result.data
+      const coverage = data?.coverage
+      const counts = data?.counts
+      const total = counts ? counts.source + counts.thread + counts.memory : 0
+      const paged = data && total > data.page.limit
+      const rows = data?.rows.filter(r => group === 'all' || group === r.kind) ?? []
+      const choose = (change, filter = 'all') => {
+        setGroup(filter)
+        setLimit(8)
+        setRequest({ ...request, offset: 0, filter, ...change })
+      }
+      const selectGroup = key => {
+        if (group === key) return
+        if (paged) choose({}, key)
+        else { setGroup(key); setLimit(8) }
+      }
+      const chapters = snapshot.rewrites ?? []
+      const versions = data?.versions ?? [request.baseVersion]
+      return h(Sheet, { title: '改稿影响', subtitle: '只读检查', onClose, wide: true },
+        h('div', { className: 'fade-impact-line' },
+          h('select', { className: 'fade-select fade-grow', 'aria-label': '改稿章节', value: request.chapter,
+            onChange: e => {
+              const next = chapters.find(c => c.chapter === Number(e.target.value))
+              setWord('')
+              choose({ chapter: next.chapter, baseVersion: next.version - 1, keyword: '' })
+            } },
+            !chapters.some(c => c.chapter === request.chapter)
+              ? h('option', { value: request.chapter }, `第 ${request.chapter} 章`) : null,
+            chapters.map(c => h('option', { key: c.chapter, value: c.chapter }, `第 ${c.chapter} 章 · 现 v${c.version}`))),
+          h('select', { className: 'fade-select', 'aria-label': '对照旧版', value: request.baseVersion,
+            onChange: e => choose({ baseVersion: Number(e.target.value) }) },
+            versions.map(v => h('option', { key: v, value: v }, `对照 v${v}`)))),
+        result.error ? h(ErrorBox, { error: result.error, onRetry: result.reload }) : null,
+        !data && !result.error ? h(Loading, { label: '核对记忆和已保存的后文…' }) : null,
+        data ? h(React.Fragment, null,
+          h('section', { className: 'fade-impact-summary', role: 'status' },
+            h('strong', null, `${counts.references} 条引用`, h('span', null, ' · '), `${total - counts.references} 条待核对`),
+            h('div', null, `涉及后文 ${counts.chapters} 章。文字相似或沿用同一事实键，需结合情节判断。`),
+            h(ImpactDiff, { data })),
+          data.alsoReferenced.length ? h('div', { className: 'fade-tlf' },
+            h('span', { className: 'fade-sub' }, '还有引用指向其他旧版'),
+            data.alsoReferenced.map(v => h(Btn, { key: v, onClick: () => choose({ baseVersion: v }) }, `查看 v${v}`))) : null,
+          data.commonCount ? h('div', { className: 'fade-impact-line' },
+            h('span', { className: 'fade-sub fade-grow' }, `「${data.commonTerms.join('」「')}」等高频短语共 ${data.commonCount} 条`),
+            h(Btn, { onClick: () => choose({ includeCommon: !request.includeCommon }) },
+              request.includeCommon ? '收起高频' : '展开高频')) : null,
+          h('div', { className: 'fade-sub' },
+            `已查后文原文 ${coverage.checked} 章、记忆卡 ${coverage.cards} 张、线索 ${coverage.threads} 条。`,
+            coverage.cachedOnly ? `其中 ${coverage.cachedOnly} 章只有缓存原文。` : '',
+            !coverage.currentSource ? '改稿章原文未核实，仅按现有记忆对照。' : '',
+            coverage.unavailableOld ? `${coverage.unavailableOld} 张旧卡缺少可读内容。` : ''),
+          coverage.indexError || coverage.skipped.length ? h('div', { className: 'fade-stale' },
+            coverage.indexError ? '原文索引不可用，未检查原文。' :
+              `第 ${coverage.skipped.slice(0, 8).join('、')}${coverage.skipped.length > 8 ? ' 等' : ''} 章缺原文或版本不符，已跳过原文检查。`) : null,
+          h('div', { className: 'fade-impact-line' },
+            h('input', { className: 'fade-input', 'aria-label': '旧设定关键词', placeholder: '指定旧措辞，如东门', maxLength: 40, value: word,
+              onChange: e => setWord(e.target.value),
+              onKeyDown: e => {
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing && word.trim().length >= 2) choose({ keyword: word.trim() })
+              } }),
+            h(Btn, { onClick: () => choose({ keyword: word.trim() }), disabled: word.trim().length < 2 }, '查找')),
+          data.keyword ? h('div', { className: 'fade-impact-line' },
+            h('span', { className: 'fade-sub fade-grow' }, `文字匹配「${data.keyword}」，保留已有引用。`),
+            h(Btn, { onClick: () => { setWord(''); choose({ keyword: '' }) } }, '自动匹配')) : null,
+          h('div', { className: 'fade-impact-groups' }, Object.entries(IMPACT_GROUPS).map(([key, label]) =>
+            h(Chip, { key, active: group === key, onClick: () => selectGroup(key) },
+              `${label} ${key === 'all' ? total : counts[key]}`))),
+          !rows.length ? h(Empty, { title: data.commonCount && !request.includeCommon ? '当前范围没有其他匹配' : '当前范围未找到匹配' }, '未保存的章节和换说法的设定可能漏检。可输入旧地名、物件或台词再查。') : null,
+          rows.slice(0, limit).map((row, i) => h(ImpactRow, { key: i, row, data, onSource, onCard })),
+          rows.length > limit ? h(Btn, { onClick: () => setLimit(limit + 8) }, '显示更多') : null,
+          data.page.total > data.page.limit && rows.length <= limit ? h('div', { className: 'fade-impact-line' },
+            h(Btn, { onClick: () => choose({ offset: data.page.offset - data.page.limit }, group), disabled: data.page.offset === 0 }, '上一页'),
+            h('span', { className: 'fade-sub fade-grow' }, `${1 + data.page.offset / data.page.limit} / ${Math.ceil(data.page.total / data.page.limit)}`),
+            h(Btn, { onClick: () => choose({ offset: data.page.offset + data.page.limit }, group),
+              disabled: data.page.offset + rows.length >= data.page.total }, '下一页')) : null,
+          h('div', { className: 'fade-sub' }, '只检查本书已保存的版本，每章原文列一处匹配。核对后再改对应章节，重新沉淀并刷新。')) : null)
+    }
+
+    function SourceSheet({ remote, sessionId, book, chapter, query, sha256, onClose }) {
       const call = React.useCallback(async () => {
         const value = unwrap(await remote.sourceSlice(sessionId, {
           book, chapter, query: String(query ?? '').trim(),
         }))
+        if (sha256 && (value.sha256 !== sha256 || value.stale !== false)) {
+          throw new Error('原文版本已变化，请重新检查改稿影响。')
+        }
         return value
-      }, [remote, sessionId, book, chapter, query])
+      }, [remote, sessionId, book, chapter, query, sha256])
       const result = useRemoteCall(call)
       return h(Sheet, {
         title: `原文 · 第 ${chapter} 章`,

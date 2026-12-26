@@ -4,7 +4,19 @@
 [![license](https://img.shields.io/npm/l/dsh-novel-fade.svg)](https://github.com/DrizzleGig/dsh-novel-fade/blob/main/LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/DrizzleGig/dsh-novel-fade.svg?style=social)](https://github.com/DrizzleGig/dsh-novel-fade/stargazers)
 
-## 本版本（v0.8.7，2026-12-26）
+## 改稿影响检查（v0.9.0，2026-12-26）
+
+第 3 章把交接地点从东门改到南桥，第 6 章的掌柜还在东门等人。重新沉淀第 3 章以后，打开右侧栏，点刷新，再从「总览 → 改稿影响」查后文、伏笔和记忆。也可以从「溯源 → 时间线 → 重做」进入。可对照多次改稿，点击「定位原句」查看后文，按 Esc 返回原来的筛选。
+
+**检查只读**，不调用模型，不自动修改书稿或后文记忆。仅编辑外部文件、仅用 `memo_ingest` 补原文都不会产生可比较的记忆版本。需要核对书名、章节和新版卡片后，用 `memo_digest` 的 `replace: true` 重做该章。重做会让该章旧卡和旧伏笔退出当前版本，仍生效的伏笔要随新章重新提交。
+
+- **引用**有来源卡 ID 可追溯。卡片和伏笔可用 `sourceCardIds: ["c3-v1-1"]` 标明依赖，只填核对过的本书前文卡 ID。来源换版后，这些依赖旧卡的记忆会在 v1、v2 简报中暂停使用。后文核对修正后，重新沉淀并刷新即可复查。
+- **待核对**包括旧词句、相同事实键和归属不清的历史线索。角色故意撒谎或旧事重提也会命中。可以手动查 2 至 40 字的旧地名或台词，或展开高频短语。
+- 对照来自保留的旧卡和线索，最多回看 20 版历史。后文只查本书已存的原文、当前记忆与派生记录。原文缺失或校验失败会提示。没有记录的章节、遗忘的卡和换说法的引用可能漏检。
+
+[操作示例与测试截图](https://github.com/DrizzleGig/dsh-novel-fade/blob/v0.9.0/docs/evidence/2026-12-26-改稿影响.md)
+
+### v0.8.7 写前简报与原文核对
 
 写第 22 章时回查第 3 章的伏笔，写前简报仍然对准第 22 章。点开简报引用的记忆卡，可以逐句核对原文，再返回简报继续调整。新书默认使用 v2 写前核对，旧书保留原有策略。无需迁移记忆库。
 
@@ -124,7 +136,7 @@ memo_digest(dir, book, chapter, path="正文/第12章.md", cards=[...], sheet={.
 
 | 入口 | 看什么 |
 |---|---|
-| 总览 | 写前检查、逾期线索、最近人物、记忆衰退曲线、开销估算、协作状态 |
+| 总览 | 改稿影响（有重做记录时）、写前检查、逾期线索、最近人物、记忆衰退曲线、开销估算、协作状态 |
 | 记忆 | 搜人物、别名、事件和地点，筛选「已钉住」「已褪」。从人物进入卡片，有逐字锚句时可回查并高亮原句 |
 | 溯源 | 在时间线查变更，按章定位原文，按收据 ID 回查或校验原文版本 |
 
@@ -209,15 +221,15 @@ memo_digest(dir, book, chapter, path="正文/第12章.md", cards=[...], sheet={.
 | 插件列表名 | 褪色 |
 | 面板名 | 长篇记忆 |
 | 包名 | `dsh-novel-fade` |
-| 版本 | v0.8.7 |
+| 版本 | v0.9.0 |
 | 运行环境 | Node.js ≥ 20 |
 | 外部依赖 | 零依赖（右栏只用 DSH 官方 `sidebarRight*`，不依赖第三方侧栏插件） |
 | 工具 | 十个 `memo_*` |
-| 右栏 RPC | `panel` / `curve` / `chapter` / `sourceIndex` / `sourceSlice` / `brief` / `timeline` / `character` / `artifact` / `status` / `setMode`（全部按 `sessionId` 寻址） |
+| 右栏 RPC | `panel` / `curve` / `chapter` / `sourceIndex` / `sourceSlice` / `brief` / `timeline` / `character` / `artifact` / `impact` / `status` / `setMode`（全部按 `sessionId` 寻址） |
 | 数据目录 | `<工作区>/.dsh-novel-fade/<book>/`（书库索引在 `<DSH_HOME>/dsh-novel-fade/library.json`） |
 | 记忆分层 | L0 硬契约 / L1 事件 / L2 近期上下文 / L3 归档 |
 | 衰减 | `accessibility` 随章衰减；0.55 是 precise 的分界；L0 不衰减 |
-| 测试 | 完整工作区 `npm test` 314/314。独立仓库缺少相邻 kit 时，跳过 5 项跨仓兼容测试 |
+| 测试 | 完整工作区 `npm test` 324/324。独立仓库缺少相邻 kit 时，跳过 5 项跨仓兼容测试 |
 | 默认状态 | 关闭（`/memo on` 启用） |
 | 许可 | MIT |
 
@@ -245,7 +257,7 @@ memo_digest(dir, book, chapter, path="正文/第12章.md", cards=[...], sheet={.
 
 ### Q4：原文会塞进每次请求吗？
 
-不会。面板体检会读当前章缓存做一次只读锚句校验，但不会进入 brief/普通 recall；要拿回正文，只有你点面板的片段，或模型显式调 `memo_source`（`memo_recall(deep:true)` 也是显式回源）。
+不会。面板体检会读当前章缓存核对锚句。主动打开「改稿影响」时会在本机检查本书已存的后文并显示命中片段，不会自动发送给模型。模型需要显式调用 `memo_source` 或 `memo_recall(deep:true)` 才会取得原文片段。
 
 ### Q5：能不用右侧栏、只靠工具吗？
 

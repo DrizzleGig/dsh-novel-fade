@@ -19,7 +19,8 @@ test('client contract: health actions can navigate to cards with a chapter filte
 })
 
 test('client contract: source requests carry the selected book and render a located excerpt', () => {
-  assert.match(source, /function SourceSheet\(\{ remote, sessionId, book, chapter, query, onClose \}\)/)
+  assert.match(source, /function SourceSheet\(\{ remote, sessionId, book, chapter, query, sha256, onClose \}\)/)
+  assert.match(source, /value\.sha256 !== sha256/)
   assert.match(source, /function SourceResult\(\{ result \}\)/)
   assert.match(source, /result\.stale === true/)
   assert.match(source, /book, chapter, query: String\(query \?\? ''\)\.trim\(\)/)
